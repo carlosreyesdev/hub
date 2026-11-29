@@ -42,7 +42,7 @@ src/
 ├── constants/
 │   └── profile.ts          # Name, tagline, email, nav items, and profile links
 ├── content/
-│   ├── projects/           # Real project entries (<slug>/index.mdx + optional cover/icon/gallery)
+│   ├── projects/           # Real project entries (<slug>/index.mdx + optional cover/icon/gallery) + ignored `_sample-*` template
 │   ├── microblog/          # Microblog posts (<slug>.md or .mdx) + ignored `_sample-*` templates
 │   └── things/             # now.md, uses.json, experiments.json + ignored `_sample-*` templates
 ├── content.config.ts       # Astro Content Collections & Zod schemas (source of truth)
@@ -56,11 +56,11 @@ src/
 
 ## Publishing Content
 
-All schemas are validated at build time in `src/content.config.ts`. Sample templates prefixed with `_sample-` live inside `src/content/microblog/` and `src/content/things/` and are ignored by Astro builds.
+All schemas are validated at build time in `src/content.config.ts`. Sample templates prefixed with `_sample-` live inside `src/content/projects/`, `src/content/microblog/`, and `src/content/things/` and are ignored by Astro builds.
 
 ### 1. Projects (`src/content/projects/<slug>/index.mdx`)
 
-Each project lives in its own folder. The folder name becomes the URL slug (`/projects/<slug>/`) and can be referenced from microblog entries via `project: <slug>`.
+Each project lives in its own folder (copy `src/content/projects/_sample-project/` to `src/content/projects/<slug>/`). The folder name becomes the URL slug (`/projects/<slug>/`) and can be referenced from microblog entries via `project: <slug>`.
 
 ```mdx
 ---

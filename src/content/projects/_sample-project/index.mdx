@@ -1,0 +1,61 @@
+---
+# Sample project entry (ignored by Astro because the folder name starts with `_`).
+# Copy this folder to `src/content/projects/<slug>/` without the leading `_` to publish.
+# The folder name becomes the URL slug (`/projects/<slug>/`) and can be referenced
+# from microblog entries via `project: <slug>`.
+#
+# Required:
+#   name:       string
+#   category:   string (e.g. "Software Product", "API & Platform", "Open Source", "CLI Tool")
+#   summary:    one-sentence description shown in cards, lists, and the quick inspector
+#   status:     "live" | "building" | "discontinued" | "replaced"
+#
+# Optional:
+#   kind:       "product" | "client" | "open-source" | "experiment"  (default: "product")
+#   role:       string (e.g. "Full Stack Software Engineer", "Creator & Maintainer")
+#   stack:      string[]  (default: []; first 4 items appear on project cards)
+#   startDate:  YYYY-MM-DD
+#   endDate:    YYYY-MM-DD
+#   url:        https://...
+#   repoUrl:    https://github.com/carlosreyesdev/...
+#   archiveUrl: https://web.archive.org/web/...
+#   icon:       ./icon.svg (local asset inside this folder)
+#   cover:      ./cover.png (local asset inside this folder, 16:9 recommended)
+#   gallery:    list of { image, alt, caption? }  (default: [])
+#   featured:   boolean  (default: false)
+#   order:      number — lower appears first  (default: 0)
+
+name: Sample Project
+category: Software Product
+kind: product
+summary: One-sentence summary of what this project does and the problem it solves.
+status: building
+role: Full Stack Software Engineer
+stack: [TypeScript, Node.js, PostgreSQL, Docker]
+startDate: 2026-01-01
+# endDate: 2026-06-01
+# url: https://example.com
+# repoUrl: https://github.com/carlosreyesdev/sample-project
+# archiveUrl: https://web.archive.org/web/...
+# icon: ./icon.svg
+# cover: ./cover.png
+gallery: []
+featured: false
+order: 99
+---
+
+## The context
+
+What was the project, who was it built for, and what problem did it solve?
+
+## My role
+
+What did you own across architecture, backend, frontend, data, or infrastructure?
+
+## Challenges
+
+What was technically difficult, and which tradeoffs or design decisions did you make?
+
+## Outcome
+
+Results, lessons learned, or current status of the project.

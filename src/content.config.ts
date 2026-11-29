@@ -4,7 +4,7 @@ import { z } from "astro/zod"
 
 const projects = defineCollection({
   loader: glob({
-    pattern: "**/index.{md,mdx}",
+    pattern: "[^_]*/index.{md,mdx}",
     base: "./src/content/projects",
     generateId: ({ entry }) => entry.replace(/\/index\.(md|mdx)$/, ""),
   }),
