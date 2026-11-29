@@ -25,8 +25,8 @@ const recentEntries = entries.slice(0, 6)
 ---
 
 <BaseLayout
-  title={`${PROFILE.name} — Personal Hub`}
-  description={PROFILE.tagline}
+  title={`${PROFILE.name} — ${PROFILE.role}`}
+  description={`${PROFILE.role}. ${PROFILE.tagline}`}
 >
   <div class="hub-container page-shell stack-xl">
     <section class="masthead" aria-label="Introduction">
@@ -40,6 +40,9 @@ const recentEntries = entries.slice(0, 6)
         ></cr-avatar>
         <div class="stack-xs">
           <cr-heading level="1" size="2xl">{PROFILE.name}</cr-heading>
+          <cr-text size="sm" tone="accent" mono>
+            {PROFILE.role}
+          </cr-text>
           <cr-text tone="secondary" measure="base">
             {PROFILE.tagline}
           </cr-text>

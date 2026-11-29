@@ -3,7 +3,7 @@ export const PROFILE = Object.freeze({
   handle: "carlosreyesdev",
   role: "Full Stack Software Engineer",
   tagline:
-    "Designing and building web products end to end — sharing projects, field notes, and personal tools.",
+    "Building software and products end to end — sharing projects, field notes, and personal tools.",
   location: "Venezuela",
   email: "contact@carlosreyes.me",
   handles: {

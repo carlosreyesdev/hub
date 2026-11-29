@@ -16,8 +16,8 @@ interface Props {
 }
 
 const {
-  title = `${PROFILE.name} — Hub`,
-  description = PROFILE.tagline,
+  title = `${PROFILE.name} — ${PROFILE.role}`,
+  description = `${PROFILE.role}. ${PROFILE.tagline}`,
 } = Astro.props
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site)

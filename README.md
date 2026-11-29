@@ -65,7 +65,7 @@ Each project lives in its own folder. The folder name becomes the URL slug (`/pr
 ```mdx
 ---
 name: Project Name
-category: Web App
+category: Software Product
 kind: product # product | client | open-source | experiment (default: product)
 summary: One-sentence description shown in lists, cards, and the quick inspector.
 status: live # live | building | discontinued | replaced
@@ -150,8 +150,8 @@ The `/things/` page has four tabs: **Now**, **Uses**, **Lab**, and **Links**.
   ```json
   [
     {
-      "id": "web-stack",
-      "category": "Web Stack",
+      "id": "core-stack",
+      "category": "Core Stack",
       "summary": "Tools used day to day.",
       "items": [
         {
