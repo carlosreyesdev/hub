@@ -35,18 +35,6 @@ export interface SocialLink {
 
 export const PROFILE_LINKS: SocialLink[] = [
   {
-    name: "Design System",
-    handle: "ui.carlosreyes.me",
-    href: "https://ui.carlosreyes.me",
-    kind: "site",
-  },
-  {
-    name: "La Esquina del Código",
-    handle: "esquinadelcodigo.com",
-    href: "https://www.esquinadelcodigo.com",
-    kind: "blog",
-  },
-  {
     name: "GitHub",
     handle: `@${PROFILE.handles.github}`,
     href: `https://github.com/${PROFILE.handles.github}`,
