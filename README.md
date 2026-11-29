@@ -49,7 +49,7 @@ src/
 ├── layouts/                # BaseLayout.astro (fonts, theme persistence, ClientRouter)
 ├── lib/                    # Content queries, formatters, and base-path helper
 ├── pages/                  # Routes (/, /projects/, /microblog/, /things/, /rss.xml, /search-index.json)
-└── styles/                 # Global layout and prose styles (hub.css)
+└── styles/                 # Global host layout styles (hub.css; Markdown prose comes from @carlosreyesdev/ui/prose.css)
 ```
 
 ---
