@@ -2,8 +2,8 @@ import mdx from "@astrojs/mdx"
 import sitemap from "@astrojs/sitemap"
 import { defineConfig, fontProviders } from "astro/config"
 
-const site = process.env.SITE_URL ?? "https://carlosreyesdev.github.io"
-const base = process.env.BASE_PATH ?? "/hub"
+const site = process.env.SITE_URL || "https://carlosreyesdev.github.io"
+const base = process.env.BASE_PATH || "/"
 
 export default defineConfig({
   site,

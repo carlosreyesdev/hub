@@ -1,0 +1,15 @@
+[
+  {
+    "id": "category-slug",
+    "category": "Category Name",
+    "summary": "One-sentence summary of this group of tools.",
+    "items": [
+      {
+        "name": "Tool Name",
+        "role": "Short role badge",
+        "note": "Optional detail about how you use it.",
+        "url": "https://example.com"
+      }
+    ]
+  }
+]

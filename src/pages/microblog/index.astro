@@ -28,55 +28,102 @@ const allTags = Array.from(
       </cr-button>
     </header>
 
-    <div class="controls-bar stack-md">
-      <div class="between">
-        <div class="segmented-scroll">
-          <cr-segmented-control
-            id="microblog-kind-filter"
-            label="Filter microblog by entry type"
-            size="sm"
-            value="all"
-          ></cr-segmented-control>
-        </div>
+    {
+      entries.length > 0 ? (
+        <>
+          <div class="controls-bar stack-md">
+            <div class="between">
+              <div class="segmented-scroll">
+                <cr-segmented-control
+                  id="microblog-kind-filter"
+                  label="Filter microblog by entry type"
+                  size="sm"
+                  value="all"
+                ></cr-segmented-control>
+              </div>
 
-        <cr-text id="microblog-count" as="span" size="xs" tone="muted" mono>
-          {entries.length} {entries.length === 1 ? "entry" : "entries"}
-        </cr-text>
-      </div>
+              <cr-text id="microblog-count" as="span" size="xs" tone="muted" mono>
+                {entries.length} {entries.length === 1 ? "entry" : "entries"}
+              </cr-text>
+            </div>
 
-      {
-        allTags.length > 0 && (
-          <div class="cluster" role="group" aria-label="Filter by tag">
-            {allTags.map((tag) => (
-              <cr-tag selectable variant="outline" size="sm" data-tag-filter={tag}>
-                #{tag}
-              </cr-tag>
-            ))}
+            {allTags.length > 0 && (
+              <div class="cluster" role="group" aria-label="Filter by tag">
+                {allTags.map((tag) => (
+                  <cr-tag
+                    selectable
+                    variant="outline"
+                    size="sm"
+                    data-tag-filter={tag}
+                  >
+                    #{tag}
+                  </cr-tag>
+                ))}
+              </div>
+            )}
           </div>
-        )
-      }
-    </div>
 
-    <section id="microblog-list" aria-label="Microblog entries">
-      {entries.map((entry) => <StreamItem entry={entry} />)}
-    </section>
+          <section id="microblog-list" aria-label="Microblog entries">
+            {entries.map((entry) => (
+              <StreamItem entry={entry} />
+            ))}
+          </section>
 
-    <div id="microblog-empty" hidden>
-      <cr-empty-state
-        compact
-        heading="No matching entries"
-        description="No posts match the current type and tag combination."
-      >
-        <cr-button
-          slot="actions"
-          variant="outline"
-          size="sm"
-          id="microblog-reset"
+          <div id="microblog-empty" hidden>
+            <cr-empty-state
+              compact
+              heading="No matching entries"
+              description="No posts match the current type and tag combination."
+            >
+              <cr-button
+                slot="actions"
+                variant="outline"
+                size="sm"
+                id="microblog-reset"
+              >
+                Reset filters
+              </cr-button>
+            </cr-empty-state>
+          </div>
+        </>
+      ) : (
+        <cr-empty-state
+          heading="No posts published yet"
+          description="Short notes, code snippets, curated links, and build logs will show up here as they are written."
         >
-          Reset filters
-        </cr-button>
-      </cr-empty-state>
-    </div>
+          <svg
+            slot="icon"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="square"
+            stroke-linejoin="miter"
+            aria-hidden="true"
+          >
+            <path d="M4 5h16M4 12h11M4 19h7" />
+          </svg>
+          <cr-button
+            slot="actions"
+            variant="primary"
+            size="sm"
+            href={withBase("/projects/")}
+          >
+            Explore projects
+          </cr-button>
+          <cr-button
+            slot="actions"
+            variant="outline"
+            size="sm"
+            href={withBase("/rss.xml")}
+          >
+            Subscribe via RSS
+          </cr-button>
+        </cr-empty-state>
+      )
+    }
   </div>
 </BaseLayout>
 

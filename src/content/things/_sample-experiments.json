@@ -1,0 +1,11 @@
+[
+  {
+    "id": "experiment-slug",
+    "name": "Experiment Name",
+    "description": "Concise description of the prototype or technical study.",
+    "status": "prototype",
+    "tags": ["astro", "web-components"],
+    "url": "https://example.com",
+    "repoUrl": "https://github.com/carlosreyesdev/example"
+  }
+]

@@ -44,128 +44,195 @@ const sandboxSnippet = `<section data-theme="light">
       <cr-tab slot="tab" panel="links">Links</cr-tab>
 
       <cr-tab-panel name="now">
-        {
-          nowEntry && NowContent && (
-            <div class="panel-body stack-lg">
-              <div class="between now-meta-strip">
-                <div class="cluster">
-                  <cr-badge variant="mint" size="sm" dot>
-                    {nowEntry.data.status}
-                  </cr-badge>
+        <div class="panel-body stack-lg">
+          {
+            nowEntry && NowContent ? (
+              <>
+                <div class="between now-meta-strip">
+                  <div class="cluster">
+                    <cr-badge variant="mint" size="sm" dot>
+                      {nowEntry.data.status}
+                    </cr-badge>
+                    <cr-text as="span" size="xs" tone="muted" mono>
+                      {nowEntry.data.location}
+                    </cr-text>
+                  </div>
                   <cr-text as="span" size="xs" tone="muted" mono>
-                    {nowEntry.data.location}
+                    Last updated {formatShortDate(nowEntry.data.updatedAt)}
                   </cr-text>
                 </div>
-                <cr-text as="span" size="xs" tone="muted" mono>
-                  Last updated {formatShortDate(nowEntry.data.updatedAt)}
-                </cr-text>
-              </div>
 
-              <div class="hub-prose">
-                <NowContent />
-              </div>
+                <div class="hub-prose">
+                  <NowContent />
+                </div>
 
-              <dl class="now-grid">
-                {nowEntry.data.focus.map((item) => (
-                  <div class="now-cell">
-                    <dt>{item.label}</dt>
-                    <dd>{item.detail}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          )
-        }
+                <dl class="now-grid">
+                  {nowEntry.data.focus.map((item) => (
+                    <div class="now-cell">
+                      <dt>{item.label}</dt>
+                      <dd>{item.detail}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </>
+            ) : (
+              <cr-empty-state
+                heading="No current update published"
+                description="Location, current focus, and active work will appear here once a Now snapshot is added."
+              >
+                <svg
+                  slot="icon"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="square"
+                  stroke-linejoin="miter"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3 2" />
+                </svg>
+                <cr-button
+                  slot="actions"
+                  variant="outline"
+                  size="sm"
+                  href={withBase("/projects/")}
+                >
+                  Browse projects
+                </cr-button>
+              </cr-empty-state>
+            )
+          }
+        </div>
       </cr-tab-panel>
 
       <cr-tab-panel name="uses">
         <div class="panel-body stack-md">
-          <cr-text tone="secondary" measure="base">
-            The software, languages, and habits currently powering my day-to-day
-            engineering setup.
-          </cr-text>
+          {
+            usesCategories.length > 0 ? (
+              <>
+                <cr-text tone="secondary" measure="base">
+                  The software, languages, and habits currently powering my
+                  day-to-day engineering setup.
+                </cr-text>
 
-          <cr-accordion multiple>
-            {
-              usesCategories.map((group, index) => (
-                <cr-accordion-item
-                  heading={group.data.category}
-                  open={index < 2 ? true : undefined}
+                <cr-accordion multiple>
+                  {usesCategories.map((group, index) => (
+                    <cr-accordion-item
+                      heading={group.data.category}
+                      open={index < 2 ? true : undefined}
+                    >
+                      <div class="stack-md">
+                        <cr-text size="sm" tone="muted">
+                          {group.data.summary}
+                        </cr-text>
+
+                        <ul class="uses-list">
+                          {group.data.items.map((item) => (
+                            <li class="uses-row">
+                              <div class="uses-row-head">
+                                {item.url ? (
+                                  <cr-link
+                                    href={item.url}
+                                    variant="accent"
+                                    external
+                                  >
+                                    {item.name}
+                                  </cr-link>
+                                ) : (
+                                  <cr-text as="span" weight="medium" mono>
+                                    {item.name}
+                                  </cr-text>
+                                )}
+                                <cr-badge variant="outline" size="sm">
+                                  {item.role}
+                                </cr-badge>
+                              </div>
+                              {item.note && (
+                                <cr-text size="sm" tone="secondary">
+                                  {item.note}
+                                </cr-text>
+                              )}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </cr-accordion-item>
+                  ))}
+                </cr-accordion>
+              </>
+            ) : (
+              <cr-empty-state
+                heading="Setup inventory not published yet"
+                description="Daily editor, terminal, frameworks, and workflow tools will be documented here."
+              >
+                <svg
+                  slot="icon"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="square"
+                  stroke-linejoin="miter"
+                  aria-hidden="true"
                 >
-                  <div class="stack-md">
-                    <cr-text size="sm" tone="muted">
-                      {group.data.summary}
-                    </cr-text>
-
-                    <ul class="uses-list">
-                      {group.data.items.map((item) => (
-                        <li class="uses-row">
-                          <div class="uses-row-head">
-                            {item.url ? (
-                              <cr-link href={item.url} variant="accent" external>
-                                {item.name}
-                              </cr-link>
-                            ) : (
-                              <cr-text as="span" weight="medium" mono>
-                                {item.name}
-                              </cr-text>
-                            )}
-                            <cr-badge variant="outline" size="sm">
-                              {item.role}
-                            </cr-badge>
-                          </div>
-                          {item.note && (
-                            <cr-text size="sm" tone="secondary">
-                              {item.note}
-                            </cr-text>
-                          )}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </cr-accordion-item>
-              ))
-            }
-          </cr-accordion>
+                  <path d="M4 17l6-5-6-5M12 19h8" />
+                </svg>
+                <cr-button
+                  slot="actions"
+                  variant="outline"
+                  size="sm"
+                  href={withBase("/projects/")}
+                >
+                  See stack in projects
+                </cr-button>
+              </cr-empty-state>
+            )
+          }
         </div>
       </cr-tab-panel>
 
       <cr-tab-panel name="lab">
         <div class="panel-body stack-xl">
-          <div class="lab-grid">
-            {
-              experiments.map((exp) => (
-                <cr-card variant="outlined" padding="md">
-                  <div slot="header" class="between">
-                    <cr-heading level="3" size="md">
-                      {exp.data.name}
-                    </cr-heading>
-                    <cr-badge
-                      variant={
-                        exp.data.status === "active" ? "mint" : "violet"
-                      }
-                      size="sm"
-                      dot={exp.data.status === "active" ? true : undefined}
-                    >
-                      {exp.data.status}
-                    </cr-badge>
-                  </div>
-
-                  <div class="stack-md">
-                    <cr-text size="sm" tone="secondary">
-                      {exp.data.description}
-                    </cr-text>
-                    <div class="cluster">
-                      {exp.data.tags.map((tag) => (
-                        <cr-tag variant="outline" size="sm">
-                          #{tag}
-                        </cr-tag>
-                      ))}
+          {
+            experiments.length > 0 ? (
+              <div class="lab-grid">
+                {experiments.map((exp) => (
+                  <cr-card variant="outlined" padding="md">
+                    <div slot="header" class="between">
+                      <cr-heading level="3" size="md">
+                        {exp.data.name}
+                      </cr-heading>
+                      <cr-badge
+                        variant={
+                          exp.data.status === "active" ? "mint" : "violet"
+                        }
+                        size="sm"
+                        dot={exp.data.status === "active" ? true : undefined}
+                      >
+                        {exp.data.status}
+                      </cr-badge>
                     </div>
-                  </div>
 
-                  {
-                    (exp.data.url || exp.data.repoUrl) && (
+                    <div class="stack-md">
+                      <cr-text size="sm" tone="secondary">
+                        {exp.data.description}
+                      </cr-text>
+                      <div class="cluster">
+                        {exp.data.tags.map((tag) => (
+                          <cr-tag variant="outline" size="sm">
+                            #{tag}
+                          </cr-tag>
+                        ))}
+                      </div>
+                    </div>
+
+                    {(exp.data.url || exp.data.repoUrl) && (
                       <div slot="footer" class="cluster">
                         {exp.data.url && (
                           <cr-button
@@ -188,12 +255,18 @@ const sandboxSnippet = `<section data-theme="light">
                           </cr-button>
                         )}
                       </div>
-                    )
-                  }
-                </cr-card>
-              ))
-            }
-          </div>
+                    )}
+                  </cr-card>
+                ))}
+              </div>
+            ) : (
+              <cr-empty-state
+                compact
+                heading="No experiments cataloged yet"
+                description="Standalone prototypes and UI studies will be listed here. You can still try the live scoped-theme sandbox below."
+              ></cr-empty-state>
+            )
+          }
 
           <section
             class="sandbox-block stack-md"
@@ -340,6 +413,7 @@ const sandboxSnippet = `<section data-theme="light">
   import "@carlosreyesdev/ui/code"
   import "@carlosreyesdev/ui/code-block"
   import "@carlosreyesdev/ui/copy-button"
+  import "@carlosreyesdev/ui/empty-state"
   import "@carlosreyesdev/ui/segmented-control"
   import type { SegmentedOption } from "@carlosreyesdev/ui/segmented-control"
   import { toast } from "@carlosreyesdev/ui/toast"

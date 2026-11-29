@@ -62,42 +62,92 @@ const recentEntries = entries.slice(0, 6)
           <cr-heading id="stream-heading" level="2" size="lg">
             Recent stream
           </cr-heading>
-          <div class="segmented-scroll">
-            <cr-segmented-control
-              id="home-stream-filter"
-              label="Filter stream by type"
-              size="sm"
-              value="all"
-            ></cr-segmented-control>
-          </div>
+          {
+            recentEntries.length > 0 && (
+              <div class="segmented-scroll">
+                <cr-segmented-control
+                  id="home-stream-filter"
+                  label="Filter stream by type"
+                  size="sm"
+                  value="all"
+                ></cr-segmented-control>
+              </div>
+            )
+          }
         </div>
 
-        <div id="home-stream-list" class="stream-list">
-          {recentEntries.map((entry) => <StreamItem entry={entry} compact />)}
-        </div>
+        {
+          recentEntries.length > 0 ? (
+            <>
+              <div id="home-stream-list" class="stream-list">
+                {recentEntries.map((entry) => (
+                  <StreamItem entry={entry} compact />
+                ))}
+              </div>
 
-        <div id="home-stream-empty" hidden>
-          <cr-empty-state
-            compact
-            heading="No entries in this category yet"
-            description="Switch back to All to see recent notes, snippets, links, and project logs."
-          >
-            <cr-button
-              slot="actions"
-              variant="outline"
-              size="sm"
-              id="home-stream-reset"
-            >
-              Show all
-            </cr-button>
-          </cr-empty-state>
-        </div>
+              <div id="home-stream-empty" class="stream-empty-wrap" hidden>
+                <cr-empty-state
+                  compact
+                  heading="No entries in this category yet"
+                  description="Switch back to All to see recent notes, snippets, links, and project logs."
+                >
+                  <cr-button
+                    slot="actions"
+                    variant="outline"
+                    size="sm"
+                    id="home-stream-reset"
+                  >
+                    Show all
+                  </cr-button>
+                </cr-empty-state>
+              </div>
 
-        <div class="stream-more">
-          <cr-link href={withBase("/microblog/")} variant="accent">
-            Browse full microblog archive ({entries.length})
-          </cr-link>
-        </div>
+              <div class="stream-more">
+                <cr-link href={withBase("/microblog/")} variant="accent">
+                  Browse full microblog archive ({entries.length})
+                </cr-link>
+              </div>
+            </>
+          ) : (
+            <div class="stream-empty-wrap">
+              <cr-empty-state
+                heading="No stream entries yet"
+                description="Short notes, code snippets, bookmarks, and build logs will appear here as they are published."
+              >
+                <svg
+                  slot="icon"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  stroke-linecap="square"
+                  stroke-linejoin="miter"
+                  aria-hidden="true"
+                >
+                  <path d="M4 5h16M4 12h11M4 19h7" />
+                </svg>
+                <cr-button
+                  slot="actions"
+                  variant="outline"
+                  size="sm"
+                  href={withBase("/projects/")}
+                >
+                  Explore projects
+                </cr-button>
+                <cr-button
+                  slot="actions"
+                  variant="ghost"
+                  size="sm"
+                  href={withBase("/rss.xml")}
+                >
+                  RSS feed
+                </cr-button>
+              </cr-empty-state>
+            </div>
+          )
+        }
       </section>
 
       <aside class="sidecar-plane" aria-label="Now, active projects, and contact">
@@ -356,6 +406,10 @@ const recentEntries = entries.slice(0, 6)
   .segmented-scroll {
     max-width: 100%;
     overflow-x: auto;
+  }
+
+  .stream-empty-wrap {
+    margin-top: var(--cr-space-6);
   }
 
   .stream-more {

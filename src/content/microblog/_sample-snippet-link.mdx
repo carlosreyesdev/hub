@@ -1,0 +1,29 @@
+---
+# Sample snippet / link entry (ignored by Astro because the filename starts with `_`).
+# Copy this file to `<slug>.mdx` (or `.md`) without the leading `_` to publish.
+#
+# Extra fields for `kind: snippet`:
+#   language:    string (e.g. "typescript", "css", "bash")
+#                The first fenced code block is highlighted in the stream preview.
+#
+# Extra fields for `kind: link`:
+#   linkUrl:     https://example.com/article
+#   linkTitle:   Optional display label for the referenced URL
+
+title: Preserving state across View Transitions
+kind: snippet
+publishedAt: 2026-11-29
+tags: [astro, typescript]
+language: typescript
+# linkUrl: https://docs.astro.build/
+# linkTitle: Astro Documentation
+draft: true
+---
+
+Short explanation of why this snippet or link matters:
+
+```ts
+document.addEventListener("astro:page-load", () => {
+  // Runs on initial load and after every ClientRouter navigation
+})
+```
