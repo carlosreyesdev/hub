@@ -3,7 +3,7 @@ import {
   PROFILE,
   PROFILE_LINKS,
   SITE_URL_DEFAULT,
-} from "@/constants/profile"
+} from "@/constants/site"
 import type { MicroblogEntry, ProjectEntry } from "@/lib/content"
 import { withBase } from "@/lib/paths"
 

@@ -1,5 +1,5 @@
 import type { APIRoute } from "astro"
-import { NAV_ITEMS, PROFILE, PROFILE_LINKS } from "@/constants/profile"
+import { NAV_ITEMS, PROFILE, PROFILE_LINKS } from "@/constants/site"
 import {
   getAllProjects,
   getChronologicalMicroblog,

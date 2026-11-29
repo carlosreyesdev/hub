@@ -40,7 +40,7 @@ src/
 ├── assets/                 # Local static assets (e.g. avatar photo)
 ├── components/             # Astro components (header, footer, command deck, drawers, stream item)
 ├── constants/
-│   └── profile.ts          # Name, tagline, email, nav items, and profile links
+│   └── site.ts             # Site metadata, profile, nav items, and links
 ├── content/
 │   ├── projects/           # Real project entries (<slug>/index.mdx + optional cover/icon/gallery) + ignored `_sample-*` template
 │   ├── microblog/          # Microblog posts (<slug>.md or .mdx) + ignored `_sample-*` templates
@@ -182,4 +182,4 @@ The `/things/` page has four tabs: **Now**, **Uses**, **Lab**, and **Links**.
   ```
   `status` accepts `"active" | "prototype" | "archived"` (default: `"prototype"`). `url` and `repoUrl` are optional.
 
-- **Links (`src/constants/profile.ts`)** — Update `PROFILE` and `PROFILE_LINKS` to change your bio, email, or external links across the Home sidecar, Things → Links, footer, and `⌘K` command deck.
+- **Links (`src/constants/site.ts`)** — Update `PROFILE` and `PROFILE_LINKS` to change your bio, email, or external links across the Home sidecar, Things → Links, footer, and `⌘K` command deck.

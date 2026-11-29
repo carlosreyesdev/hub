@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs"
 import path from "node:path"
 import type { APIRoute, GetStaticPaths } from "astro"
-import { PAGE_META, PROFILE, SITE_URL_DEFAULT } from "@/constants/profile"
+import { PAGE_META, PROFILE, SITE_URL_DEFAULT } from "@/constants/site"
 import {
   formatShortDate,
   getAllProjects,

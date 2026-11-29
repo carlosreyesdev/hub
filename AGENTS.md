@@ -48,4 +48,4 @@ pnpm preview   # Preview built ./dist locally
 - Files/directories starting with `_` (`_sample-*`) are ignored by the `projects` (`[^_]*/index.{md,mdx}`) and `microblog` (`**/[^_]*.{md,mdx}`) loaders.
 - Project IDs equal their folder name under `src/content/projects/<slug>/index.mdx` and sort by `order` ascending. Microblog `project` frontmatter is a Zod `reference("projects")` and must match an existing project folder ID.
 - Microblog posts with `draft: true` are excluded from pages, RSS, and `search-index.json`. For `kind: "snippet"`, `StreamItem.astro` renders the first fenced code block inline via `extractFirstCodeBlock()`.
-- `src/constants/profile.ts` (`PROFILE`, `NAV_ITEMS`, `PROFILE_LINKS`) is the single source of truth for bio, nav links, Things → Links, RSS metadata, and `⌘K` entries.
+- `src/constants/site.ts` (`SITE_URL_DEFAULT`, `PROFILE`, `NAV_ITEMS`, `PROFILE_LINKS`, `PAGE_META`) is the single source of truth for site metadata, bio, nav links, Things → Links, RSS metadata, and `⌘K` entries.

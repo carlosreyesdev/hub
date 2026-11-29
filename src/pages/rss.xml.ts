@@ -1,6 +1,6 @@
 import rss from "@astrojs/rss"
 import type { APIContext } from "astro"
-import { PROFILE } from "@/constants/profile"
+import { PROFILE } from "@/constants/site"
 import {
   getChronologicalMicroblog,
   getMicroblogDescription,

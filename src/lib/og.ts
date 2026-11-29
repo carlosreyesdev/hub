@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises"
 import path from "node:path"
 import satori, { type Font } from "satori"
 import sharp from "sharp"
-import { PROFILE } from "@/constants/profile"
+import { PROFILE } from "@/constants/site"
 
 export interface OgCardInput {
   eyebrow: string
