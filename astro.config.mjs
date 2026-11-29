@@ -1,6 +1,7 @@
 import mdx from "@astrojs/mdx"
 import sitemap from "@astrojs/sitemap"
 import { defineConfig, fontProviders } from "astro/config"
+import { litDsdIntegration } from "./src/lib/lit-dsd-integration.mjs"
 import { buildLastmodMap } from "./src/lib/sitemap-lastmod.mjs"
 
 const site = process.env.SITE_URL || "https://carlosreyes.me"
@@ -34,6 +35,7 @@ export default defineConfig({
     },
   ],
   integrations: [
+    litDsdIntegration(),
     mdx({ gfm: true }),
     sitemap({
       filter: (page) => !page.endsWith("/404/"),
