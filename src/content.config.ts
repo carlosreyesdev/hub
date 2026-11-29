@@ -24,7 +24,6 @@ const projects = defineCollection({
       url: z.url().optional(),
       repoUrl: z.url().optional(),
       archiveUrl: z.url().optional(),
-      icon: image().optional(),
       cover: image().optional(),
       gallery: z
         .array(
@@ -35,7 +34,6 @@ const projects = defineCollection({
           }),
         )
         .default([]),
-      featured: z.boolean().default(false),
       order: z.number().default(0),
     }),
 })

@@ -25,7 +25,7 @@ pnpm preview     # Preview the production build locally
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `SITE_URL` | `https://carlosreyesdev.github.io` | Canonical site origin (used for sitemap, RSS, and `<link rel="canonical">`) |
+| `SITE_URL` | `https://carlosreyes.me` | Canonical site origin (used for sitemap, RSS, and `<link rel="canonical">`) |
 | `BASE_PATH` | `/` | URL base path (`/` for root/custom domains, or `/hub` when hosted under a GitHub Pages project subpath) |
 
 The GitHub Pages workflow (`.github/workflows/deploy.yml`) passes `vars.SITE_URL` and `vars.BASE_PATH` automatically from repository Actions variables (**Settings → Secrets and variables → Actions → Variables**).
@@ -42,7 +42,7 @@ src/
 ├── constants/
 │   └── site.ts             # Site metadata, profile, nav items, and links
 ├── content/
-│   ├── projects/           # Real project entries (<slug>/index.mdx + optional cover/icon/gallery) + ignored `_sample-*` template
+│   ├── projects/           # Real project entries (<slug>/index.mdx + optional cover/gallery) + ignored `_sample-*` template
 │   ├── microblog/          # Microblog posts (<slug>.md or .mdx) + ignored `_sample-*` templates
 │   └── things/             # now.md, uses.json, experiments.json + ignored `_sample-*` templates
 ├── content.config.ts       # Astro Content Collections & Zod schemas (source of truth)
@@ -76,13 +76,11 @@ endDate: 2026-06-01 # optional (YYYY-MM-DD)
 url: https://example.com # optional
 repoUrl: https://github.com/carlosreyesdev/example # optional
 archiveUrl: https://web.archive.org/... # optional
-icon: ./icon.svg # optional local image
 cover: ./cover.png # optional local image
 gallery: # optional (default: [])
   - image: ./shot-1.png
     alt: Dashboard overview
     caption: Optional caption
-featured: false # optional (default: false)
 order: 0 # optional sort order, lower appears first (default: 0)
 ---
 

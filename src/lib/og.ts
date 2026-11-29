@@ -1,8 +1,11 @@
 import { readFile } from "node:fs/promises"
+import { createRequire } from "node:module"
 import path from "node:path"
 import satori, { type Font } from "satori"
 import sharp from "sharp"
 import { PROFILE } from "@/constants/site"
+
+const require = createRequire(import.meta.url)
 
 export interface OgCardInput {
   eyebrow: string
@@ -47,19 +50,13 @@ let logoDataUriPromise: Promise<string> | null = null
 
 function loadFonts(): Promise<Font[]> {
   if (!fontsPromise) {
-    const load = (relPath: string) => readFile(path.resolve(relPath))
+    const load = (specifier: string) => readFile(require.resolve(specifier))
     fontsPromise = Promise.all([
-      load("node_modules/@fontsource/roboto/files/roboto-latin-400-normal.woff"),
-      load("node_modules/@fontsource/roboto/files/roboto-latin-700-normal.woff"),
-      load(
-        "node_modules/@fontsource/roboto-mono/files/roboto-mono-latin-400-normal.woff",
-      ),
-      load(
-        "node_modules/@fontsource/roboto-mono/files/roboto-mono-latin-500-normal.woff",
-      ),
-      load(
-        "node_modules/@fontsource/roboto-mono/files/roboto-mono-latin-700-normal.woff",
-      ),
+      load("@fontsource/roboto/files/roboto-latin-400-normal.woff"),
+      load("@fontsource/roboto/files/roboto-latin-700-normal.woff"),
+      load("@fontsource/roboto-mono/files/roboto-mono-latin-400-normal.woff"),
+      load("@fontsource/roboto-mono/files/roboto-mono-latin-500-normal.woff"),
+      load("@fontsource/roboto-mono/files/roboto-mono-latin-700-normal.woff"),
     ]).then(([r400, r700, rm400, rm500, rm700]) => [
       { name: "Roboto", data: r400, weight: 400, style: "normal" },
       { name: "Roboto", data: r700, weight: 700, style: "normal" },

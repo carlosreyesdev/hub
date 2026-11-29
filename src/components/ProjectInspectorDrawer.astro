@@ -1,13 +1,12 @@
 ---
-import { serializeProject, type ProjectEntry } from "@/lib/content"
+import ProjectsDataScript from "@/components/ProjectsDataScript.astro"
+import type { ProjectEntry } from "@/lib/content"
 
 interface Props {
   projects: ProjectEntry[]
 }
 
 const { projects } = Astro.props
-
-const serializedProjects = projects.map(serializeProject)
 ---
 
 <cr-drawer id="project-inspector-drawer" heading="Project" placement="right">
@@ -15,12 +14,7 @@ const serializedProjects = projects.map(serializeProject)
   <div slot="footer" id="project-inspector-footer" class="inspector-footer"></div>
 </cr-drawer>
 
-<script
-  id="hub-projects-data"
-  type="application/json"
-  is:inline
-  set:html={JSON.stringify(serializedProjects)}
-></script>
+<ProjectsDataScript id="project-inspector-data" projects={projects} />
 
 <script>
   import "@carlosreyesdev/ui/drawer"
@@ -30,20 +24,33 @@ const serializedProjects = projects.map(serializeProject)
   import "@carlosreyesdev/ui/button"
   import "@carlosreyesdev/ui/text"
   import "@carlosreyesdev/ui/divider"
-  import type { SerializedProject } from "@/lib/types"
+  import { onHubEvent } from "@/lib/events"
+  import { readProjectsData } from "@/lib/projects-data"
+
+  let activeController: AbortController | null = null
+
+  function cleanupInspector() {
+    activeController?.abort()
+    activeController = null
+  }
 
   function initInspector() {
-    const dataEl = document.getElementById("hub-projects-data")
+    cleanupInspector()
+
     const drawer = document.getElementById(
       "project-inspector-drawer",
     ) as CrDrawer | null
     const body = document.getElementById("project-inspector-body")
     const footer = document.getElementById("project-inspector-footer")
 
-    if (!dataEl || !drawer || !body || !footer) return
+    if (!drawer || !body || !footer) return
 
-    const projects = JSON.parse(dataEl.textContent || "[]") as SerializedProject[]
+    const projects = readProjectsData("project-inspector-data")
+    if (projects.length === 0) return
+
     const projectMap = new Map(projects.map((p) => [p.id, p]))
+    const controller = new AbortController()
+    activeController = controller
 
     const renderProject = (id: string) => {
       const p = projectMap.get(id)
@@ -144,6 +151,16 @@ const serializedProjects = projects.map(serializeProject)
         footer.appendChild(repoBtn)
       }
 
+      if (p.archiveUrl) {
+        const archiveBtn = document.createElement("cr-button")
+        archiveBtn.setAttribute("variant", "ghost")
+        archiveBtn.setAttribute("size", "sm")
+        archiveBtn.setAttribute("href", p.archiveUrl)
+        archiveBtn.setAttribute("target", "_blank")
+        archiveBtn.textContent = "Archive"
+        footer.appendChild(archiveBtn)
+      }
+
       const detailBtn = document.createElement("cr-button")
       detailBtn.setAttribute("variant", "primary")
       detailBtn.setAttribute("size", "sm")
@@ -154,41 +171,44 @@ const serializedProjects = projects.map(serializeProject)
       drawer.show()
     }
 
-    if (!drawer.hasAttribute("data-bound")) {
-      drawer.setAttribute("data-bound", "true")
-      document.addEventListener("hub:inspect-project", (event: Event) => {
-        const id = (event as CustomEvent<{ id: string }>).detail?.id
-        if (id) renderProject(id)
-      })
-    }
+    onHubEvent(
+      "hub:inspect-project",
+      (detail) => {
+        if (detail?.id) renderProject(detail.id)
+      },
+      controller.signal,
+    )
 
     document
       .querySelectorAll<HTMLElement>("[data-inspect-project]")
       .forEach((trigger) => {
-        if (trigger.hasAttribute("data-bound")) return
-        trigger.setAttribute("data-bound", "true")
         const id = trigger.dataset.inspectProject
         if (!id) return
         const eventName = trigger.tagName.startsWith("CR-") ? "cr-click" : "click"
-        trigger.addEventListener(eventName, (event: Event) => {
-          if (trigger.tagName === "A") {
-            const mouseEvent = event as MouseEvent
-            if (
-              mouseEvent.metaKey ||
-              mouseEvent.ctrlKey ||
-              mouseEvent.shiftKey ||
-              mouseEvent.altKey ||
-              mouseEvent.button !== 0
-            ) {
-              return
+        trigger.addEventListener(
+          eventName,
+          (event: Event) => {
+            if (trigger.tagName === "A") {
+              const mouseEvent = event as MouseEvent
+              if (
+                mouseEvent.metaKey ||
+                mouseEvent.ctrlKey ||
+                mouseEvent.shiftKey ||
+                mouseEvent.altKey ||
+                mouseEvent.button !== 0
+              ) {
+                return
+              }
+              event.preventDefault()
             }
-            event.preventDefault()
-          }
-          renderProject(id)
-        })
+            renderProject(id)
+          },
+          { signal: controller.signal },
+        )
       })
   }
 
+  document.addEventListener("astro:before-swap", cleanupInspector)
   document.addEventListener("astro:page-load", initInspector)
 </script>
 

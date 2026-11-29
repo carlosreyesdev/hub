@@ -26,5 +26,6 @@ export interface SerializedProject {
   stack: string[]
   url: string | null
   repoUrl: string | null
+  archiveUrl: string | null
   detailHref: string
 }

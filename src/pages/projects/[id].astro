@@ -94,6 +94,18 @@ const relatedLogs = (await getChronologicalMicroblog()).filter(
               </cr-button>
             )
           }
+          {
+            project.data.archiveUrl && (
+              <cr-button
+                variant="ghost"
+                size="sm"
+                href={project.data.archiveUrl}
+                target="_blank"
+              >
+                Archive
+              </cr-button>
+            )
+          }
         </div>
       </div>
 
@@ -170,6 +182,32 @@ const relatedLogs = (await getChronologicalMicroblog()).filter(
     </section>
 
     {
+      project.data.gallery.length > 0 && (
+        <section class="gallery-section stack-md" aria-labelledby="gallery-heading">
+          <cr-heading id="gallery-heading" level="2" size="lg">
+            Gallery
+          </cr-heading>
+          <div class="gallery-grid">
+            {project.data.gallery.map((shot) => (
+              <figure class="gallery-item">
+                <Image
+                  src={shot.image}
+                  alt={shot.alt}
+                  width={960}
+                  loading="lazy"
+                  class="gallery-image"
+                />
+                {shot.caption && (
+                  <figcaption class="gallery-caption">{shot.caption}</figcaption>
+                )}
+              </figure>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
       relatedLogs.length > 0 && (
         <section class="related-logs stack-md" aria-labelledby="logs-heading">
           <cr-heading id="logs-heading" level="2" size="lg">
@@ -239,6 +277,40 @@ const relatedLogs = (await getChronologicalMicroblog()).filter(
     display: block;
   }
 
+  .gallery-section {
+    padding-top: var(--cr-space-6);
+    border-top: 1px solid var(--cr-border);
+  }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--cr-space-5);
+  }
+
+  .gallery-item {
+    margin: 0;
+    border: 1px solid var(--cr-border);
+    background: var(--cr-surface);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .gallery-image {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .gallery-caption {
+    padding: var(--cr-space-3) var(--cr-space-4);
+    border-top: 1px solid var(--cr-border);
+    font-family: var(--cr-font-mono);
+    font-size: var(--cr-text-xs);
+    color: var(--cr-text-muted);
+  }
+
   .related-logs {
     padding-top: var(--cr-space-6);
     border-top: 1px solid var(--cr-border);
@@ -247,6 +319,10 @@ const relatedLogs = (await getChronologicalMicroblog()).filter(
   @media (max-width: 720px) {
     .facts-strip {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .gallery-grid {
+      grid-template-columns: 1fr;
     }
   }
 </style>

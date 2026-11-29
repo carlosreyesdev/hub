@@ -2,7 +2,7 @@
 import { getCollection, render } from "astro:content"
 import { PAGE_META, PROFILE, PROFILE_LINKS } from "@/constants/site"
 import BaseLayout from "@/layouts/BaseLayout.astro"
-import { formatShortDate } from "@/lib/content"
+import { experimentStatusBadge, formatShortDate } from "@/lib/content"
 import { withBase } from "@/lib/paths"
 import { buildThingsSchema, toAbsoluteUrl } from "@/lib/seo"
 
@@ -207,62 +207,63 @@ const sandboxSnippet = `<section data-theme="light">
           {
             experiments.length > 0 ? (
               <div class="lab-grid">
-                {experiments.map((exp) => (
-                  <cr-card variant="outlined" padding="md">
-                    <div slot="header" class="between">
-                      <cr-heading level="3" size="md">
-                        {exp.data.name}
-                      </cr-heading>
-                      <cr-badge
-                        variant={
-                          exp.data.status === "active" ? "mint" : "violet"
-                        }
-                        size="sm"
-                        dot={exp.data.status === "active" ? true : undefined}
-                      >
-                        {exp.data.status}
-                      </cr-badge>
-                    </div>
-
-                    <div class="stack-md">
-                      <cr-text size="sm" tone="secondary">
-                        {exp.data.description}
-                      </cr-text>
-                      <div class="cluster">
-                        {exp.data.tags.map((tag) => (
-                          <cr-tag variant="outline" size="sm">
-                            #{tag}
-                          </cr-tag>
-                        ))}
+                {experiments.map((exp) => {
+                  const status = experimentStatusBadge(exp.data.status)
+                  return (
+                    <cr-card variant="outlined" padding="md">
+                      <div slot="header" class="between">
+                        <cr-heading level="3" size="md">
+                          {exp.data.name}
+                        </cr-heading>
+                        <cr-badge
+                          variant={status.variant}
+                          size="sm"
+                          dot={status.dot ? true : undefined}
+                        >
+                          {status.label}
+                        </cr-badge>
                       </div>
-                    </div>
 
-                    {(exp.data.url || exp.data.repoUrl) && (
-                      <div slot="footer" class="cluster">
-                        {exp.data.url && (
-                          <cr-button
-                            variant="outline"
-                            size="sm"
-                            href={exp.data.url}
-                            target="_blank"
-                          >
-                            Open
-                          </cr-button>
-                        )}
-                        {exp.data.repoUrl && (
-                          <cr-button
-                            variant="ghost"
-                            size="sm"
-                            href={exp.data.repoUrl}
-                            target="_blank"
-                          >
-                            Source
-                          </cr-button>
-                        )}
+                      <div class="stack-md">
+                        <cr-text size="sm" tone="secondary">
+                          {exp.data.description}
+                        </cr-text>
+                        <div class="cluster">
+                          {exp.data.tags.map((tag) => (
+                            <cr-tag variant="outline" size="sm">
+                              #{tag}
+                            </cr-tag>
+                          ))}
+                        </div>
                       </div>
-                    )}
-                  </cr-card>
-                ))}
+
+                      {(exp.data.url || exp.data.repoUrl) && (
+                        <div slot="footer" class="cluster">
+                          {exp.data.url && (
+                            <cr-button
+                              variant="outline"
+                              size="sm"
+                              href={exp.data.url}
+                              target="_blank"
+                            >
+                              Open
+                            </cr-button>
+                          )}
+                          {exp.data.repoUrl && (
+                            <cr-button
+                              variant="ghost"
+                              size="sm"
+                              href={exp.data.repoUrl}
+                              target="_blank"
+                            >
+                              Source
+                            </cr-button>
+                          )}
+                        </div>
+                      )}
+                    </cr-card>
+                  )
+                })}
               </div>
             ) : (
               <cr-empty-state

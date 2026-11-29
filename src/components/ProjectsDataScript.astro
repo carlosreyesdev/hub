@@ -1,0 +1,18 @@
+---
+import { serializeProject, type ProjectEntry } from "@/lib/content"
+
+interface Props {
+  id: string
+  projects: ProjectEntry[]
+}
+
+const { id, projects } = Astro.props
+const serializedProjects = projects.map(serializeProject)
+---
+
+<script
+  id={id}
+  type="application/json"
+  is:inline
+  set:html={JSON.stringify(serializedProjects).replace(/<\/script/gi, "<\\/script")}
+></script>

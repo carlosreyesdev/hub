@@ -17,6 +17,7 @@ const indexUrl = withBase("/search-index.json")
   import type { CommandItem, CrCommand } from "@carlosreyesdev/ui/command"
   import { toast } from "@carlosreyesdev/ui/toast"
   import { navigate } from "astro:transitions/client"
+  import { emitHubEvent, onHubEvent } from "@/lib/events"
   import type { SearchIndexItem } from "@/lib/types"
 
   const deck = document.getElementById("hub-command-deck")
@@ -40,7 +41,7 @@ const indexUrl = withBase("/search-index.json")
         trigger.setAttribute("data-bound", "true")
         const eventName = trigger.tagName.startsWith("CR-") ? "cr-click" : "click"
         trigger.addEventListener(eventName, () => {
-          window.dispatchEvent(new CustomEvent("hub:open-command"))
+          emitHubEvent("hub:open-command")
         })
       })
   }
@@ -97,8 +98,8 @@ const indexUrl = withBase("/search-index.json")
       }
     })
 
-    window.addEventListener("hub:open-command", () => palette.show())
-    window.addEventListener("hub:toggle-theme", () => toggleTheme())
+    onHubEvent("hub:open-command", () => palette.show())
+    onHubEvent("hub:toggle-theme", () => toggleTheme())
     document.addEventListener("astro:page-load", bindCommandTriggers)
   }
 </script>

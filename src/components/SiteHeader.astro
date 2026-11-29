@@ -170,13 +170,14 @@ function isActive(itemPath: string): boolean {
   import "@carlosreyesdev/ui/drawer"
   import type { CrDrawer } from "@carlosreyesdev/ui/drawer"
   import "@carlosreyesdev/ui/button"
+  import { emitHubEvent } from "@/lib/events"
 
   function initHeader() {
     const themeBtn = document.querySelector("[data-theme-toggle]")
     if (themeBtn && !themeBtn.hasAttribute("data-bound")) {
       themeBtn.setAttribute("data-bound", "true")
       themeBtn.addEventListener("cr-click", () => {
-        window.dispatchEvent(new CustomEvent("hub:toggle-theme"))
+        emitHubEvent("hub:toggle-theme")
       })
     }
 
@@ -192,7 +193,7 @@ function isActive(itemPath: string): boolean {
       mobileCmdBtn.setAttribute("data-bound", "true")
       mobileCmdBtn.addEventListener("cr-click", () => {
         mobileDrawer.hide()
-        window.dispatchEvent(new CustomEvent("hub:open-command"))
+        emitHubEvent("hub:open-command")
       })
     }
   }

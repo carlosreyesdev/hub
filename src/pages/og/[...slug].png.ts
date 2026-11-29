@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
 import type { APIRoute, GetStaticPaths } from "astro"
 import { PAGE_META, PROFILE, SITE_URL_DEFAULT } from "@/constants/site"
@@ -14,8 +14,27 @@ import {
 import { type OgCardInput, renderOgPng } from "@/lib/og"
 
 function findProjectCoverPath(projectId: string): string | undefined {
+  const projectDir = path.resolve("src/content/projects", projectId)
+
+  for (const ext of ["mdx", "md"]) {
+    const indexPath = path.join(projectDir, `index.${ext}`)
+    if (!existsSync(indexPath)) continue
+    try {
+      const raw = readFileSync(indexPath, "utf8")
+      const fmMatch = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/)
+      const coverMatch = fmMatch?.[1].match(/^cover:\s*["']?([^"'\r\n#]+)["']?/m)
+      if (coverMatch) {
+        const resolved = path.resolve(projectDir, coverMatch[1].trim())
+        if (existsSync(resolved)) return resolved
+      }
+    } catch {
+      // Fall through to conventional cover.* lookup
+    }
+    break
+  }
+
   for (const ext of ["png", "jpg", "jpeg", "webp"]) {
-    const candidate = path.resolve("src/content/projects", projectId, `cover.${ext}`)
+    const candidate = path.join(projectDir, `cover.${ext}`)
     if (existsSync(candidate)) return candidate
   }
   return undefined

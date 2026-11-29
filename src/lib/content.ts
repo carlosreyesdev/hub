@@ -4,6 +4,14 @@ import type { SerializedProject } from "@/lib/types"
 
 export type ProjectEntry = CollectionEntry<"projects">
 export type MicroblogEntry = CollectionEntry<"microblog">
+export type ExperimentEntry = CollectionEntry<"experiments">
+
+export const PROJECT_STATUSES: ReadonlyArray<ProjectEntry["data"]["status"]> = [
+  "live",
+  "building",
+  "replaced",
+  "discontinued",
+]
 
 export type BadgeVariant =
   | "default"
@@ -82,6 +90,7 @@ export function serializeProject(project: ProjectEntry): SerializedProject {
     stack: project.data.stack,
     url: project.data.url ?? null,
     repoUrl: project.data.repoUrl ?? null,
+    archiveUrl: project.data.archiveUrl ?? null,
     detailHref: withBase(`/projects/${project.id}/`),
   }
 }
@@ -97,6 +106,19 @@ export function projectStatusBadge(
     case "replaced":
       return { label: "Replaced", variant: "warning", dot: false }
     case "discontinued":
+      return { label: "Archived", variant: "outline", dot: false }
+  }
+}
+
+export function experimentStatusBadge(
+  status: ExperimentEntry["data"]["status"],
+): { label: string; variant: BadgeVariant; dot: boolean } {
+  switch (status) {
+    case "active":
+      return { label: "Active", variant: "mint", dot: true }
+    case "prototype":
+      return { label: "Prototype", variant: "violet", dot: false }
+    case "archived":
       return { label: "Archived", variant: "outline", dot: false }
   }
 }

@@ -15,12 +15,11 @@ export const GET: APIRoute = async () => {
   ])
 
   const items: SearchIndexItem[] = [
-    ...NAV_ITEMS.map((nav, index) => ({
+    ...NAV_ITEMS.map((nav) => ({
       id: `nav-${nav.label.toLowerCase()}`,
       label: nav.label,
       group: "Navigation",
       description: `Go to ${nav.label}`,
-      shortcut: `G ${index + 1}`,
       action: { type: "route" as const, href: withBase(nav.path) },
     })),
     ...projects.map((project) => ({
@@ -42,7 +41,6 @@ export const GET: APIRoute = async () => {
       label: "Toggle dark / light theme",
       group: "Actions",
       description: "Switch between dark and light mode",
-      shortcut: "T",
       action: { type: "theme" },
     },
     {
@@ -57,7 +55,7 @@ export const GET: APIRoute = async () => {
       label: "Open RSS feed",
       group: "Actions",
       description: "Subscribe to microblog updates",
-      action: { type: "route", href: withBase("/rss.xml") },
+      action: { type: "external", href: withBase("/rss.xml") },
     },
     ...PROFILE_LINKS.filter((l) => l.kind !== "contact").map((link) => ({
       id: `ext-${link.name.toLowerCase().replace(/\s+/g, "-")}`,

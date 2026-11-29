@@ -22,7 +22,7 @@ pnpm preview   # Preview built ./dist locally
 
 ## Routing, Config & Deployment
 
-- `astro.config.mjs` sets `trailingSlash: "always"` and reads optional `SITE_URL` (default `https://carlosreyesdev.github.io`) and `BASE_PATH` (default `/`).
+- `astro.config.mjs` sets `trailingSlash: "always"` and reads optional `SITE_URL` (default `https://carlosreyes.me`) and `BASE_PATH` (default `/`). Sitemap `<lastmod>` extraction lives in `src/lib/sitemap-lastmod.mjs`.
 - Always wrap internal links, asset paths, and endpoint URLs with `withBase()` from `@/lib/paths`, and include trailing slashes on page routes (e.g. `withBase("/projects/")`).
 - `tsconfig.json` uses `astro/tsconfigs/strict`, `verbatimModuleSyntax: true`, and path alias `@/*` -> `./src/*`.
 - Static build-time endpoints live in `src/pages/search-index.json.ts` (consumed by `CommandDeck.astro`), `src/pages/rss.xml.ts`, and `src/pages/robots.txt.ts`.
@@ -33,13 +33,14 @@ pnpm preview   # Preview built ./dist locally
 - Import `<cr-*>` components per-element inside client `<script>` blocks (e.g. `import "@carlosreyesdev/ui/button"`), never via a barrel import.
 - Global styles load once in `src/layouts/BaseLayout.astro`: `@carlosreyesdev/ui/tokens.css`, `@carlosreyesdev/ui/base.css`, and `src/styles/hub.css` (which maps Astro's `--font-roboto` / `--font-roboto-mono` onto `--cr-font-*` and defines layout/prose utilities like `.hub-container`, `.page-shell`, `.stack-*`, `.cluster`, `.between`, `.hub-prose`).
 - Because `BaseLayout.astro` enables `<ClientRouter />`:
-  - Bind interactive DOM behavior in `document.addEventListener("astro:page-load", ...)` and guard elements with `data-bound` so listeners are not duplicated across navigations.
+  - Bind interactive DOM behavior in `document.addEventListener("astro:page-load", ...)` and guard elements with `data-bound` (or tear down page-scoped listeners with an `AbortController` on `astro:before-swap`, as in `ProjectInspectorDrawer.astro`) so listeners are not duplicated across navigations.
   - `#hub-command-deck` and `<cr-toaster>` use `transition:persist` and initialize once.
   - Listen for Lit custom events (`cr-click`, `cr-change`, `cr-select`, `cr-tab-change`, `cr-copy`) rather than native `click`/`change` on `<cr-*>` elements.
-  - Set non-string/array properties on custom elements (`options`, `columns`, `rows`, `items`) via JS in `<script>`; pass server data via `<script type="application/json" is:inline>`.
-- Cross-component events:
-  - `window`: `hub:open-command`, `hub:toggle-theme`
-  - `document`: `hub:inspect-project` with `{ detail: { id } }` (or add `data-inspect-project="<project-id>"` on trigger elements).
+  - Set non-string/array properties on custom elements (`options`, `columns`, `rows`, `items`) via JS in `<script>`; pass serialized project arrays via `<ProjectsDataScript id="..." projects={projects} />` and read them with `readProjectsData()` from `@/lib/projects-data`.
+- Cross-component events (typed bus on `window` in `src/lib/events.ts` via `emitHubEvent` / `onHubEvent`):
+  - `hub:open-command`
+  - `hub:toggle-theme`
+  - `hub:inspect-project` with `{ id }` (or add `data-inspect-project="<project-id>"` on trigger elements).
 - Theme state lives on `<html data-theme="dark|light">` and persists in `localStorage["cr-theme"]` (default `dark`). Use `tone="current"` on `<cr-logo>` so it automatically follows `--cr-text` across themes.
 
 ## Content Collections & Data

@@ -1,17 +1,24 @@
 ---
 import { Image } from "astro:assets"
 import ProjectInspectorDrawer from "@/components/ProjectInspectorDrawer.astro"
+import ProjectsDataScript from "@/components/ProjectsDataScript.astro"
 import { PAGE_META } from "@/constants/site"
 import BaseLayout from "@/layouts/BaseLayout.astro"
 import {
   formatProjectYear,
   getAllProjects,
+  PROJECT_STATUSES,
   projectStatusBadge,
 } from "@/lib/content"
 import { withBase } from "@/lib/paths"
 import { buildProjectsCollectionSchema } from "@/lib/seo"
 
 const projects = await getAllProjects()
+const statusFilters = PROJECT_STATUSES.map((status) => ({
+  status,
+  label: projectStatusBadge(status).label,
+  count: projects.filter((p) => p.data.status === status).length,
+})).filter((item) => item.count > 0)
 const jsonLd = buildProjectsCollectionSchema(Astro.site, projects)
 ---
 
@@ -51,25 +58,18 @@ const jsonLd = buildProjectsCollectionSchema(Astro.site, projects)
         >
           All ({projects.length})
         </cr-tag>
-        <cr-tag selectable variant="outline" size="sm" data-status-filter="live">
-          Live ({projects.filter((p) => p.data.status === "live").length})
-        </cr-tag>
-        <cr-tag
-          selectable
-          variant="outline"
-          size="sm"
-          data-status-filter="replaced"
-        >
-          Replaced ({projects.filter((p) => p.data.status === "replaced").length})
-        </cr-tag>
-        <cr-tag
-          selectable
-          variant="outline"
-          size="sm"
-          data-status-filter="discontinued"
-        >
-          Archived ({projects.filter((p) => p.data.status === "discontinued").length})
-        </cr-tag>
+        {
+          statusFilters.map((item) => (
+            <cr-tag
+              selectable
+              variant="outline"
+              size="sm"
+              data-status-filter={item.status}
+            >
+              {item.label} ({item.count})
+            </cr-tag>
+          ))
+        }
       </div>
 
       <cr-text id="projects-count" as="span" size="xs" tone="muted" mono>
@@ -96,7 +96,7 @@ const jsonLd = buildProjectsCollectionSchema(Astro.site, projects)
                     />
                   ) : (
                     <div class="cover-monogram" aria-hidden="true">
-                      <cr-logo variant="mark" size="lg" />
+                      <cr-logo variant="mark" tone="current" size="lg" />
                       <span class="cover-monogram-tag">{project.data.name}</span>
                     </div>
                   )}
@@ -182,6 +182,7 @@ const jsonLd = buildProjectsCollectionSchema(Astro.site, projects)
     </section>
   </div>
 
+  <ProjectsDataScript id="projects-table-data" projects={projects} />
   <ProjectInspectorDrawer projects={projects} />
 </BaseLayout>
 
@@ -199,6 +200,8 @@ const jsonLd = buildProjectsCollectionSchema(Astro.site, projects)
   import type { CrSegmentedControl } from "@carlosreyesdev/ui/segmented-control"
   import type { CrTable } from "@carlosreyesdev/ui/table"
   import type { CrTag } from "@carlosreyesdev/ui/tag"
+  import { emitHubEvent } from "@/lib/events"
+  import { readProjectsData } from "@/lib/projects-data"
   import type { SerializedProject } from "@/lib/types"
 
   function initProjectsPage() {
@@ -208,16 +211,13 @@ const jsonLd = buildProjectsCollectionSchema(Astro.site, projects)
     const cardsView = document.getElementById("projects-cards-view")
     const tableView = document.getElementById("projects-table-view")
     const tableEl = document.getElementById("projects-table") as CrTable | null
-    const rowsDataEl = document.getElementById("hub-projects-data")
     const countEl = document.getElementById("projects-count")
 
-    if (!viewToggle || !cardsView || !tableView || !tableEl || !rowsDataEl) {
+    if (!viewToggle || !cardsView || !tableView || !tableEl) {
       return
     }
 
-    const allRows = JSON.parse(
-      rowsDataEl.textContent || "[]",
-    ) as SerializedProject[]
+    const allRows = readProjectsData("projects-table-data")
 
     viewToggle.options = [
       { value: "cards", label: "Cards" },
@@ -259,11 +259,7 @@ const jsonLd = buildProjectsCollectionSchema(Astro.site, projects)
           inspectBtn.setAttribute("size", "sm")
           inspectBtn.textContent = "Inspect"
           inspectBtn.addEventListener("cr-click", () => {
-            document.dispatchEvent(
-              new CustomEvent("hub:inspect-project", {
-                detail: { id: item.id },
-              }),
-            )
+            emitHubEvent("hub:inspect-project", { id: item.id })
           })
 
           const detailsBtn = document.createElement("cr-button")
