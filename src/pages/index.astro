@@ -12,6 +12,7 @@ import {
   projectStatusBadge,
 } from "@/lib/content"
 import { withBase } from "@/lib/paths"
+import { buildPersonSchema, buildWebsiteSchema } from "@/lib/seo"
 
 const [projects, entries, nowEntries] = await Promise.all([
   getAllProjects(),
@@ -22,11 +23,19 @@ const [projects, entries, nowEntries] = await Promise.all([
 const nowEntry = nowEntries[0]
 const activeProjects = projects.slice(0, 5)
 const recentEntries = entries.slice(0, 6)
+const jsonLd = [
+  buildPersonSchema(Astro.site, mePhoto.src),
+  buildWebsiteSchema(Astro.site),
+]
 ---
 
 <BaseLayout
   title={`${PROFILE.name} — ${PROFILE.role}`}
   description={`${PROFILE.role}. ${PROFILE.tagline}`}
+  ogType="profile"
+  ogImage="/og/home.png"
+  ogImageAlt={`${PROFILE.name} — ${PROFILE.role}`}
+  jsonLd={jsonLd}
 >
   <div class="hub-container page-shell stack-xl">
     <section class="masthead" aria-label="Introduction">
@@ -214,8 +223,8 @@ const recentEntries = entries.slice(0, 6)
                 const status = projectStatusBadge(project.data.status)
                 return (
                   <li class="project-ledger-row">
-                    <button
-                      type="button"
+                    <a
+                      href={withBase(`/projects/${project.id}/`)}
                       class="project-ledger-btn"
                       data-inspect-project={project.id}
                     >
@@ -234,7 +243,7 @@ const recentEntries = entries.slice(0, 6)
                       >
                         {status.label}
                       </cr-badge>
-                    </button>
+                    </a>
                   </li>
                 )
               })
@@ -295,13 +304,8 @@ const recentEntries = entries.slice(0, 6)
   import "@carlosreyesdev/ui/copy-button"
   import "@carlosreyesdev/ui/segmented-control"
   import "@carlosreyesdev/ui/empty-state"
-  import type { SegmentedOption } from "@carlosreyesdev/ui/segmented-control"
+  import type { CrSegmentedControl } from "@carlosreyesdev/ui/segmented-control"
   import { toast } from "@carlosreyesdev/ui/toast"
-
-  type SegmentedEl = HTMLElement & {
-    options: SegmentedOption[]
-    value: string
-  }
 
   function initHome() {
     const cmdBtn = document.querySelector("[data-open-command-home]")
@@ -322,7 +326,7 @@ const recentEntries = entries.slice(0, 6)
 
     const filter = document.getElementById(
       "home-stream-filter",
-    ) as SegmentedEl | null
+    ) as CrSegmentedControl | null
     const list = document.getElementById("home-stream-list")
     const empty = document.getElementById("home-stream-empty")
     const resetBtn = document.getElementById("home-stream-reset")
@@ -493,6 +497,7 @@ const recentEntries = entries.slice(0, 6)
     border: 0;
     color: inherit;
     text-align: left;
+    text-decoration: none;
     cursor: pointer;
     transition: background-color var(--cr-duration-fast) var(--cr-ease-default);
   }

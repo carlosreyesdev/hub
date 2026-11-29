@@ -1,5 +1,6 @@
 ---
 import { render } from "astro:content"
+import { PROFILE } from "@/constants/profile"
 import BaseLayout from "@/layouts/BaseLayout.astro"
 import {
   formatShortDate,
@@ -8,6 +9,7 @@ import {
   stripMarkdownSummary,
 } from "@/lib/content"
 import { withBase } from "@/lib/paths"
+import { buildMicroblogPostSchema, resolveSiteUrl } from "@/lib/seo"
 
 export async function getStaticPaths() {
   const entries = await getChronologicalMicroblog()
@@ -24,13 +26,35 @@ export async function getStaticPaths() {
 const { entry, prevEntry, nextEntry } = Astro.props
 const { Content } = await render(entry)
 const kindBadge = microblogKindBadge(entry.data.kind)
-const pageTitle = entry.data.title ?? `${kindBadge.label} — ${formatShortDate(entry.data.publishedAt)}`
-const permalink = new URL(Astro.url.pathname, Astro.site).href
+const pageTitle =
+  entry.data.title ?? `${kindBadge.label} — ${formatShortDate(entry.data.publishedAt)}`
+const metaDescription =
+  stripMarkdownSummary(entry.body, 160) ||
+  entry.data.linkTitle ||
+  `${kindBadge.label} by ${PROFILE.name} — ${pageTitle}`
+const ogImagePath = `/og/microblog/${entry.id}.png`
+const permalink = new URL(Astro.url.pathname, resolveSiteUrl(Astro.site)).href
+const jsonLd = buildMicroblogPostSchema(
+  Astro.site,
+  entry,
+  pageTitle,
+  metaDescription,
+  ogImagePath,
+)
 ---
 
 <BaseLayout
-  title={`${pageTitle} — Microblog — Carlos Reyes`}
-  description={stripMarkdownSummary(entry.body, 160)}
+  title={`${pageTitle} — Microblog — ${PROFILE.name}`}
+  description={metaDescription}
+  ogType="article"
+  ogImage={ogImagePath}
+  ogImageAlt={pageTitle}
+  article={{
+    publishedTime: entry.data.publishedAt.toISOString(),
+    modifiedTime: entry.data.updatedAt?.toISOString(),
+    tags: entry.data.tags,
+  }}
+  jsonLd={jsonLd}
 >
   <article class="hub-container page-shell stack-xl">
     <header class="page-header stack-md">
@@ -44,9 +68,12 @@ const permalink = new URL(Astro.url.pathname, Astro.site).href
 
       <div class="between">
         <div class="cluster">
-          <cr-text as="span" size="xs" tone="muted" mono>
+          <time
+            datetime={entry.data.publishedAt.toISOString()}
+            class="entry-date"
+          >
             {formatShortDate(entry.data.publishedAt)}
-          </cr-text>
+          </time>
           <cr-badge variant={kindBadge.variant} size="sm">
             {kindBadge.label}
           </cr-badge>
@@ -72,11 +99,9 @@ const permalink = new URL(Astro.url.pathname, Astro.site).href
         ></cr-copy-button>
       </div>
 
-      {
-        entry.data.title && (
-          <cr-heading level="1" size="3xl">{entry.data.title}</cr-heading>
-        )
-      }
+      <cr-heading level="1" size={entry.data.title ? "3xl" : "2xl"}>
+        {pageTitle}
+      </cr-heading>
 
       {
         entry.data.kind === "link" && entry.data.linkUrl && (
@@ -172,6 +197,12 @@ const permalink = new URL(Astro.url.pathname, Astro.site).href
 </script>
 
 <style>
+  .entry-date {
+    font-family: var(--cr-font-mono);
+    font-size: var(--cr-text-xs);
+    color: var(--cr-text-muted);
+  }
+
   .link-reference {
     display: flex;
     flex-direction: column;

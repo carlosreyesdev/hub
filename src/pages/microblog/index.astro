@@ -3,16 +3,21 @@ import StreamItem from "@/components/StreamItem.astro"
 import BaseLayout from "@/layouts/BaseLayout.astro"
 import { getPublishedMicroblog } from "@/lib/content"
 import { withBase } from "@/lib/paths"
+import { buildMicroblogIndexSchema } from "@/lib/seo"
 
 const entries = await getPublishedMicroblog()
 const allTags = Array.from(
   new Set(entries.flatMap((entry) => entry.data.tags)),
 ).sort()
+const jsonLd = buildMicroblogIndexSchema(Astro.site)
 ---
 
 <BaseLayout
   title="Microblog — Carlos Reyes"
   description="Short notes, code snippets, curated links, and build logs."
+  ogImage="/og/microblog.png"
+  ogImageAlt="Microblog — Carlos Reyes"
+  jsonLd={jsonLd}
 >
   <div class="hub-container page-shell stack-lg">
     <header class="page-header between">
@@ -134,22 +139,13 @@ const allTags = Array.from(
   import "@carlosreyesdev/ui/tag"
   import "@carlosreyesdev/ui/segmented-control"
   import "@carlosreyesdev/ui/empty-state"
-  import type { SegmentedOption } from "@carlosreyesdev/ui/segmented-control"
-
-  type SegmentedEl = HTMLElement & {
-    options: SegmentedOption[]
-    value: string
-  }
-
-  type TagEl = HTMLElement & {
-    selected: boolean
-    variant: string
-  }
+  import type { CrSegmentedControl } from "@carlosreyesdev/ui/segmented-control"
+  import type { CrTag } from "@carlosreyesdev/ui/tag"
 
   function initMicroblog() {
     const kindControl = document.getElementById(
       "microblog-kind-filter",
-    ) as SegmentedEl | null
+    ) as CrSegmentedControl | null
     const list = document.getElementById("microblog-list")
     const empty = document.getElementById("microblog-empty")
     const countEl = document.getElementById("microblog-count")
@@ -166,7 +162,7 @@ const allTags = Array.from(
     ]
 
     const tagEls = Array.from(
-      document.querySelectorAll<TagEl>("[data-tag-filter]"),
+      document.querySelectorAll<CrTag>("[data-tag-filter]"),
     )
 
     const params = new URLSearchParams(window.location.search)

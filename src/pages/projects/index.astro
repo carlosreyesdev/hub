@@ -8,8 +8,10 @@ import {
   projectStatusBadge,
 } from "@/lib/content"
 import { withBase } from "@/lib/paths"
+import { buildProjectsCollectionSchema } from "@/lib/seo"
 
 const projects = await getAllProjects()
+const jsonLd = buildProjectsCollectionSchema(Astro.site, projects)
 
 const tableRows = projects.map((project) => {
   const status = projectStatusBadge(project.data.status)
@@ -31,6 +33,9 @@ const tableRows = projects.map((project) => {
 <BaseLayout
   title="Projects — Carlos Reyes"
   description="Products, client work, and open-source tools built by Carlos Reyes."
+  ogImage="/og/projects.png"
+  ogImageAlt="Projects built by Carlos Reyes"
+  jsonLd={jsonLd}
 >
   <div class="hub-container page-shell stack-lg">
     <header class="page-header between">
@@ -89,17 +94,19 @@ const tableRows = projects.map((project) => {
 
     <section id="projects-cards-view" class="projects-grid" aria-label="Project cards">
       {
-        projects.map((project) => {
+        projects.map((project, index) => {
           const status = projectStatusBadge(project.data.status)
+          const detailHref = withBase(`/projects/${project.id}/`)
           return (
             <div data-project-card data-status={project.data.status}>
               <cr-card variant="outlined" padding="none" interactive>
-                <div class="card-cover">
+                <a href={detailHref} class="card-cover card-cover-link" aria-label={`View ${project.data.name} details`}>
                   {project.data.cover ? (
                     <Image
                       src={project.data.cover}
-                      alt={`${project.data.name} preview`}
+                      alt={`${project.data.name} — ${project.data.category} preview`}
                       width={720}
+                      loading={index < 2 ? "eager" : "lazy"}
                       class="cover-img"
                     />
                   ) : (
@@ -108,13 +115,15 @@ const tableRows = projects.map((project) => {
                       <span class="cover-monogram-tag">{project.data.name}</span>
                     </div>
                   )}
-                </div>
+                </a>
 
                 <div class="card-body stack-md">
                   <div class="between">
-                    <cr-heading level="2" size="lg">
-                      {project.data.name}
-                    </cr-heading>
+                    <a href={detailHref} class="card-title-link">
+                      <cr-heading level="2" size="lg">
+                        {project.data.name}
+                      </cr-heading>
+                    </a>
                     <cr-badge
                       variant={status.variant}
                       size="sm"
@@ -209,23 +218,9 @@ const tableRows = projects.map((project) => {
   import "@carlosreyesdev/ui/segmented-control"
   import "@carlosreyesdev/ui/table"
   import "@carlosreyesdev/ui/empty-state"
-  import type { SegmentedOption } from "@carlosreyesdev/ui/segmented-control"
-  import type { TableColumn } from "@carlosreyesdev/ui/table"
-
-  type SegmentedEl = HTMLElement & {
-    options: SegmentedOption[]
-    value: string
-  }
-
-  type TableEl = HTMLElement & {
-    columns: TableColumn[]
-    rows: Record<string, unknown>[]
-  }
-
-  type TagEl = HTMLElement & {
-    selected: boolean
-    variant: string
-  }
+  import type { CrSegmentedControl } from "@carlosreyesdev/ui/segmented-control"
+  import type { CrTable } from "@carlosreyesdev/ui/table"
+  import type { CrTag } from "@carlosreyesdev/ui/tag"
 
   interface ProjectTableRow {
     id: string
@@ -243,10 +238,10 @@ const tableRows = projects.map((project) => {
   function initProjectsPage() {
     const viewToggle = document.getElementById(
       "projects-view-toggle",
-    ) as SegmentedEl | null
+    ) as CrSegmentedControl | null
     const cardsView = document.getElementById("projects-cards-view")
     const tableView = document.getElementById("projects-table-view")
-    const tableEl = document.getElementById("projects-table") as TableEl | null
+    const tableEl = document.getElementById("projects-table") as CrTable | null
     const rowsDataEl = document.getElementById("projects-table-rows")
     const countEl = document.getElementById("projects-count")
 
@@ -350,7 +345,7 @@ const tableRows = projects.map((project) => {
     }
 
     const filterTags = Array.from(
-      document.querySelectorAll<TagEl>("[data-status-filter]"),
+      document.querySelectorAll<CrTag>("[data-status-filter]"),
     )
 
     filterTags.forEach((tag) => {
@@ -396,10 +391,22 @@ const tableRows = projects.map((project) => {
   }
 
   .card-cover {
+    display: block;
     aspect-ratio: 16 / 9;
     overflow: hidden;
     background: var(--cr-surface);
     border-bottom: 1px solid var(--cr-border);
+    text-decoration: none;
+  }
+
+  .card-title-link {
+    text-decoration: none;
+  }
+
+  .card-title-link:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--cr-accent);
+    text-underline-offset: 4px;
   }
 
   .cover-img {

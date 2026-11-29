@@ -40,7 +40,7 @@ pnpm preview   # Preview built ./dist locally
 - Cross-component events:
   - `window`: `hub:open-command`, `hub:toggle-theme`
   - `document`: `hub:inspect-project` with `{ detail: { id } }` (or add `data-inspect-project="<project-id>"` on trigger elements).
-- Theme state lives on `<html data-theme="dark|light">` and persists in `localStorage["cr-theme"]` (default `dark`). Adding `data-theme-tone` to `<cr-logo>` lets `BaseLayout.astro`'s `MutationObserver` automatically flip its `tone` (`positive` in light, `negative` in dark).
+- Theme state lives on `<html data-theme="dark|light">` and persists in `localStorage["cr-theme"]` (default `dark`). Use `tone="current"` on `<cr-logo>` so it automatically follows `--cr-text` across themes.
 
 ## Content Collections & Data
 

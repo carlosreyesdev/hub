@@ -1,0 +1,60 @@
+---
+import { PROFILE } from "@/constants/profile"
+import BaseLayout from "@/layouts/BaseLayout.astro"
+import { withBase } from "@/lib/paths"
+---
+
+<BaseLayout
+  title={`404 — Page Not Found — ${PROFILE.name}`}
+  description="The page you are looking for does not exist or has been moved."
+  noindex
+>
+  <section class="hub-container page-shell not-found stack-lg" aria-labelledby="not-found-heading">
+    <cr-text as="span" size="xs" tone="accent" mono>
+      404 · Not Found
+    </cr-text>
+    <cr-heading id="not-found-heading" level="1" size="3xl">
+      This route does not exist.
+    </cr-heading>
+    <cr-text tone="secondary" measure="base">
+      The link may be outdated or the page may have moved. Jump back to the hub
+      or open the command palette to search across projects and notes.
+    </cr-text>
+    <div class="cluster">
+      <cr-button variant="primary" size="sm" href={withBase("/")}>
+        Go home
+      </cr-button>
+      <cr-button variant="outline" size="sm" href={withBase("/projects/")}>
+        Explore projects
+      </cr-button>
+      <cr-button variant="ghost" size="sm" data-open-command-404>
+        Command deck (⌘K)
+      </cr-button>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import "@carlosreyesdev/ui/heading"
+  import "@carlosreyesdev/ui/text"
+  import "@carlosreyesdev/ui/button"
+
+  function initNotFound() {
+    const cmdBtn = document.querySelector("[data-open-command-404]")
+    if (cmdBtn && !cmdBtn.hasAttribute("data-bound")) {
+      cmdBtn.setAttribute("data-bound", "true")
+      cmdBtn.addEventListener("cr-click", () => {
+        window.dispatchEvent(new CustomEvent("hub:open-command"))
+      })
+    }
+  }
+
+  document.addEventListener("astro:page-load", initNotFound)
+</script>
+
+<style>
+  .not-found {
+    padding-block: var(--cr-space-12);
+    max-width: var(--cr-measure-base);
+  }
+</style>

@@ -14,7 +14,7 @@ const indexUrl = withBase("/search-index.json")
 
 <script>
   import "@carlosreyesdev/ui/command"
-  import type { CommandItem } from "@carlosreyesdev/ui/command"
+  import type { CommandItem, CrCommand } from "@carlosreyesdev/ui/command"
   import { toast } from "@carlosreyesdev/ui/toast"
   import { navigate } from "astro:transitions/client"
 
@@ -26,15 +26,8 @@ const indexUrl = withBase("/search-index.json")
       | { type: "copy-email"; value: string }
   }
 
-  type CommandEl = HTMLElement & {
-    items: CommandItem[]
-    show: () => void
-    hide: () => void
-    toggle: () => void
-  }
-
   const deck = document.getElementById("hub-command-deck")
-  const palette = document.getElementById("hub-command") as CommandEl | null
+  const palette = document.getElementById("hub-command") as CrCommand | null
 
   let entriesMap = new Map<string, SearchIndexEntry>()
 

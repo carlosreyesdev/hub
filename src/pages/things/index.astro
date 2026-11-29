@@ -4,6 +4,7 @@ import { PROFILE, PROFILE_LINKS } from "@/constants/profile"
 import BaseLayout from "@/layouts/BaseLayout.astro"
 import { formatShortDate } from "@/lib/content"
 import { withBase } from "@/lib/paths"
+import { buildThingsSchema, resolveSiteUrl } from "@/lib/seo"
 
 const [nowEntries, usesCategories, experiments] = await Promise.all([
   getCollection("now"),
@@ -14,7 +15,8 @@ const [nowEntries, usesCategories, experiments] = await Promise.all([
 const nowEntry = nowEntries[0]
 const renderedNow = nowEntry ? await render(nowEntry) : null
 const NowContent = renderedNow?.Content
-const rssFullUrl = new URL(withBase("/rss.xml"), Astro.site).href
+const rssFullUrl = new URL(withBase("/rss.xml"), resolveSiteUrl(Astro.site)).href
+const jsonLd = buildThingsSchema(Astro.site)
 
 const sandboxSnippet = `<section data-theme="light">
   <cr-card variant="outlined">
@@ -27,6 +29,9 @@ const sandboxSnippet = `<section data-theme="light">
 <BaseLayout
   title="Things — Carlos Reyes"
   description="What I am working on now, the tools I use, interactive lab experiments, and direct links."
+  ogImage="/og/things.png"
+  ogImageAlt="Things — Now, Uses, Lab, and Links — Carlos Reyes"
+  jsonLd={jsonLd}
 >
   <div class="hub-container page-shell stack-xl">
     <header class="page-header stack-xs">
@@ -343,7 +348,7 @@ const sandboxSnippet = `<section data-theme="light">
                   target={link.href.startsWith("http") ? "_blank" : undefined}
                   rel={
                     link.href.startsWith("http")
-                      ? "noopener noreferrer"
+                      ? "me noopener noreferrer"
                       : undefined
                   }
                   class="link-row"
@@ -415,17 +420,15 @@ const sandboxSnippet = `<section data-theme="light">
   import "@carlosreyesdev/ui/copy-button"
   import "@carlosreyesdev/ui/empty-state"
   import "@carlosreyesdev/ui/segmented-control"
-  import type { SegmentedOption } from "@carlosreyesdev/ui/segmented-control"
+  import type { CrCodeBlock } from "@carlosreyesdev/ui/code-block"
+  import type { CrSegmentedControl } from "@carlosreyesdev/ui/segmented-control"
+  import type { CrTabs } from "@carlosreyesdev/ui/tabs"
   import { toast } from "@carlosreyesdev/ui/toast"
-
-  type TabsEl = HTMLElement & { active: string }
-  type SegmentedEl = HTMLElement & { options: SegmentedOption[]; value: string }
-  type CodeBlockEl = HTMLElement & { code: string }
 
   const VALID_TABS = new Set(["now", "uses", "lab", "links"])
 
   function initThingsPage() {
-    const tabs = document.getElementById("things-tabs") as TabsEl | null
+    const tabs = document.getElementById("things-tabs") as CrTabs | null
     if (tabs) {
       const hashPanel = window.location.hash.replace(/^#/, "")
       if (VALID_TABS.has(hashPanel)) {
@@ -445,11 +448,11 @@ const sandboxSnippet = `<section data-theme="light">
 
     const themeSwitch = document.getElementById(
       "lab-theme-switch",
-    ) as SegmentedEl | null
+    ) as CrSegmentedControl | null
     const preview = document.getElementById("lab-theme-preview")
     const codeSnippet = document.getElementById(
       "lab-code-snippet",
-    ) as CodeBlockEl | null
+    ) as CrCodeBlock | null
 
     if (themeSwitch && preview && codeSnippet) {
       themeSwitch.options = [

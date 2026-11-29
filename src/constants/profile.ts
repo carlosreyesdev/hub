@@ -1,3 +1,5 @@
+export const SITE_URL_DEFAULT = "https://carlosreyes.me"
+
 export const PROFILE = Object.freeze({
   name: "Carlos Reyes",
   handle: "carlosreyesdev",
@@ -50,6 +52,12 @@ export const PROFILE_LINKS: SocialLink[] = [
     name: "LinkedIn",
     handle: `@${PROFILE.handles.linkedin}`,
     href: `https://www.linkedin.com/in/${PROFILE.handles.linkedin}`,
+    kind: "social",
+  },
+  {
+    name: "Instagram",
+    handle: `@${PROFILE.handles.instagram}`,
+    href: `https://www.instagram.com/${PROFILE.handles.instagram}`,
     kind: "social",
   },
   {

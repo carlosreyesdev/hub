@@ -11,6 +11,7 @@ import {
   projectStatusBadge,
 } from "@/lib/content"
 import { withBase } from "@/lib/paths"
+import { buildProjectDetailSchema } from "@/lib/seo"
 
 export async function getStaticPaths() {
   const projects = await getAllProjects()
@@ -24,6 +25,8 @@ const { project } = Astro.props
 const { Content } = await render(project)
 const hasStory = hasMdxBody(project.body)
 const status = projectStatusBadge(project.data.status)
+const ogImagePath = `/og/projects/${project.id}.png`
+const jsonLd = buildProjectDetailSchema(Astro.site, project, ogImagePath)
 
 const relatedLogs = (await getChronologicalMicroblog()).filter(
   (entry) => entry.data.project?.id === project.id,
@@ -31,8 +34,11 @@ const relatedLogs = (await getChronologicalMicroblog()).filter(
 ---
 
 <BaseLayout
-  title={`${project.data.name} — Projects — Carlos Reyes`}
+  title={`${project.data.name} — ${project.data.category} — Carlos Reyes`}
   description={project.data.summary}
+  ogImage={ogImagePath}
+  ogImageAlt={`${project.data.name} — ${project.data.summary}`}
+  jsonLd={jsonLd}
 >
   <article class="hub-container page-shell stack-xl">
     <header class="page-header stack-md">
@@ -126,8 +132,10 @@ const relatedLogs = (await getChronologicalMicroblog()).filter(
         <figure class="cover-frame">
           <Image
             src={project.data.cover}
-            alt={`${project.data.name} screenshot`}
+            alt={`${project.data.name} — ${project.data.summary}`}
             width={1120}
+            loading="eager"
+            fetchpriority="high"
             class="cover-image"
           />
         </figure>
