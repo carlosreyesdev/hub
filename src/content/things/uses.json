@@ -1,1 +1,98 @@
-[]
+[
+  {
+    "id": "ai-coding",
+    "category": "AI & Coding",
+    "summary": "Agent-first development workflow centered on the terminal.",
+    "items": [
+      {
+        "name": "OpenCode",
+        "role": "Primary Coding Agent",
+        "note": "My main environment for exploring codebases, implementing features, and shipping end to end.",
+        "url": "https://opencode.ai"
+      },
+      {
+        "name": "Gemini 4 Neon",
+        "role": "Default Model (High)",
+        "note": "Running on high reasoning effort by default inside OpenCode for day-to-day engineering."
+      },
+      {
+        "name": "VS Code",
+        "role": "Editor",
+        "note": "Ayu Dark Bordered theme with Fira Code ligatures for reviewing diffs and visual editing.",
+        "url": "https://code.visualstudio.com"
+      },
+      {
+        "name": "Neovim",
+        "role": "Terminal Editor",
+        "note": "LazyVim setup configured as $EDITOR for quick edits without leaving the shell.",
+        "url": "https://neovim.io"
+      }
+    ]
+  },
+  {
+    "id": "terminal-shell",
+    "category": "Terminal & Shell",
+    "summary": "Cohesive Ayu-themed terminal setup with fast Zsh plugins and modern CLI tools.",
+    "items": [
+      {
+        "name": "Ghostty",
+        "role": "Terminal Emulator",
+        "note": "Ayu theme, FiraCode Nerd Font, native splits/tabs, and Zsh shell integration.",
+        "url": "https://ghostty.org"
+      },
+      {
+        "name": "Zsh + Antidote + Starship",
+        "role": "Shell & Prompt",
+        "note": "Static plugin bundle (fzf-tab, autosuggestions, syntax highlighting) paired with a minimal Starship prompt.",
+        "url": "https://starship.rs"
+      },
+      {
+        "name": "Atuin",
+        "role": "Shell History",
+        "note": "Searchable SQLite command history bound to Ctrl+R.",
+        "url": "https://atuin.sh"
+      },
+      {
+        "name": "Lazygit & Delta",
+        "role": "Git Workflow",
+        "note": "Lazygit TUI (lg) alongside git-delta in ayu-dark with zdiff3 conflict rendering.",
+        "url": "https://github.com/jesseduffield/lazygit"
+      },
+      {
+        "name": "fzf, zoxide, eza, bat, fd & ripgrep",
+        "role": "CLI Toolkit",
+        "note": "Wired together with fd/bat/eza previews and aliases for fast navigation and search.",
+        "url": "https://github.com/junegunn/fzf"
+      }
+    ]
+  },
+  {
+    "id": "hardware-os",
+    "category": "Hardware & OS",
+    "summary": "Daily driver machine, Linux desktop, and peripherals.",
+    "items": [
+      {
+        "name": "HP Envy x360 16\"",
+        "role": "Laptop",
+        "note": "Intel Core Ultra 5 125U, 16 GB RAM, 16\" 1920×1200 display."
+      },
+      {
+        "name": "Ubuntu 24.04 LTS",
+        "role": "Operating System",
+        "note": "GNOME 46 on Wayland with Yaru-dark theme.",
+        "url": "https://ubuntu.com"
+      },
+      {
+        "name": "Microsoft Bluetooth Mouse",
+        "role": "Mouse",
+        "note": "Compact wireless mouse for daily work."
+      },
+      {
+        "name": "CORSAIR VIRTUOSO XT",
+        "role": "Headset",
+        "note": "Wireless headset for music, calls, and deep focus sessions.",
+        "url": "https://www.corsair.com"
+      }
+    ]
+  }
+]
