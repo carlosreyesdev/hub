@@ -15,7 +15,6 @@ export interface OgCardInput {
     label: string
     tone: "mint" | "violet" | "warning" | "muted"
   }
-  tags?: string[]
   footerPath: string
   preview?: {
     filePath: string
@@ -146,7 +145,6 @@ export async function renderOgPng(input: OgCardInput): Promise<Buffer> {
   const hasAvatar = input.preview?.kind === "avatar" && Boolean(previewUri)
   const titleText = truncateText(input.title, hasCover ? 48 : 64)
   const descText = truncateText(input.description, hasCover ? 155 : 210)
-  const visibleTags = (input.tags ?? []).slice(0, hasCover ? 4 : 6)
 
   const titleSize =
     titleText.length > 36 ? 42 : titleText.length > 24 ? 50 : 58
@@ -303,36 +301,6 @@ export async function renderOgPng(input: OgCardInput): Promise<Buffer> {
             },
             descText,
           ),
-          visibleTags.length > 0
-            ? h(
-                "div",
-                {
-                  style: {
-                    display: "flex",
-                    flexWrap: "wrap",
-                    gap: "10px",
-                    paddingTop: "4px",
-                  },
-                },
-                ...visibleTags.map((tag) =>
-                  h(
-                    "div",
-                    {
-                      style: {
-                        display: "flex",
-                        padding: "6px 12px",
-                        backgroundColor: COLORS.surface,
-                        border: `1px solid ${COLORS.border}`,
-                        fontFamily: "Roboto Mono",
-                        fontSize: "15px",
-                        color: COLORS.textMuted,
-                      },
-                    },
-                    tag,
-                  ),
-                ),
-              )
-            : null,
         ),
 
         hasAvatar && previewUri

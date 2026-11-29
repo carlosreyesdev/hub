@@ -72,7 +72,6 @@ export const getStaticPaths: GetStaticPaths = async () => {
         title: PROFILE.name,
         description: PAGE_META.home.description,
         badge: { label: "Available", tone: "mint" },
-        tags: ["Projects", "Microblog", "Now", "Uses", "Lab"],
         footerPath: host,
         ...(existsSync(avatarPath)
           ? { preview: { filePath: avatarPath, kind: "avatar" as const } }
@@ -86,7 +85,6 @@ export const getStaticPaths: GetStaticPaths = async () => {
         title: "Projects",
         description: PAGE_META.projects.description,
         badge: { label: `${projects.length} indexed`, tone: "mint" },
-        tags: Array.from(new Set(projects.map((p) => p.data.category))).slice(0, 5),
         footerPath: `${host}/projects/`,
       },
     },
@@ -97,7 +95,6 @@ export const getStaticPaths: GetStaticPaths = async () => {
         title: "Microblog",
         description: PAGE_META.microblog.description,
         badge: { label: "RSS available", tone: "violet" },
-        tags: ["Notes", "Snippets", "Links", "Logs"],
         footerPath: `${host}/microblog/`,
       },
     },
@@ -107,7 +104,6 @@ export const getStaticPaths: GetStaticPaths = async () => {
         eyebrow: "things",
         title: "Things",
         description: PAGE_META.things.description,
-        tags: ["Now", "Uses", "Lab", "Links"],
         footerPath: `${host}/things/`,
       },
     },
@@ -126,7 +122,6 @@ export const getStaticPaths: GetStaticPaths = async () => {
           title: project.data.name,
           description: project.data.summary,
           badge: { label: status.label, tone: toOgTone(status.variant) },
-          tags: project.data.stack,
           footerPath: `${host}/projects/${project.id}/`,
           ...(coverPath
             ? { preview: { filePath: coverPath, kind: "cover" as const } }
@@ -149,7 +144,6 @@ export const getStaticPaths: GetStaticPaths = async () => {
           title,
           description: summary,
           badge: { label: kindBadge.label, tone: toOgTone(kindBadge.variant) },
-          tags: entry.data.tags.map((t) => `#${t}`),
           footerPath: `${host}/microblog/${entry.id}/`,
         },
       }
