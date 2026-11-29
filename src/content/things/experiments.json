@@ -1,0 +1,18 @@
+[
+  {
+    "id": "cr-ui-playground",
+    "name": "@carlosreyesdev/ui Component Workbench",
+    "description": "Interactive sandbox exploring dark/light token scoping and Shadow DOM part customization.",
+    "status": "active",
+    "tags": ["lit", "css-tokens", "web-components"],
+    "url": "https://ui.carlosreyes.me",
+    "repoUrl": "https://github.com/carlosreyesdev/ui"
+  },
+  {
+    "id": "command-deck",
+    "name": "Static Command Palette Index",
+    "description": "Build-time generated search index powering ⌘K navigation across projects, notes, and actions with zero backend.",
+    "status": "prototype",
+    "tags": ["astro", "ux", "static"]
+  }
+]

@@ -1,0 +1,16 @@
+---
+import { getCollection } from "astro:content"
+import BaseLayout from "@/layouts/BaseLayout.astro"
+
+const [nowEntry] = await getCollection("now")
+const uses = await getCollection("uses")
+const experiments = await getCollection("experiments")
+---
+
+<BaseLayout title="Things — Carlos Reyes">
+  <h1>Things</h1>
+  {nowEntry && <p>Status: {nowEntry.data.status}</p>}
+  <p>
+    {uses.length} uses categories · {experiments.length} lab experiments
+  </p>
+</BaseLayout>

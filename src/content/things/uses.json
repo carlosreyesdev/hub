@@ -1,0 +1,43 @@
+[
+  {
+    "id": "editor-terminal",
+    "category": "Editor & Terminal",
+    "summary": "Daily environment for writing code, reviewing diffs, and running agents.",
+    "items": [
+      {
+        "name": "OpenCode",
+        "role": "AI coding harness",
+        "note": "Primary workflow for accelerating implementation while keeping architecture and review in my hands."
+      },
+      {
+        "name": "pnpm",
+        "role": "Package manager",
+        "note": "Fast, strict dependency resolution with lockfile verification."
+      }
+    ]
+  },
+  {
+    "id": "web-stack",
+    "category": "Web Stack",
+    "summary": "Preferred tools for shipping fast, maintainable web products.",
+    "items": [
+      {
+        "name": "Astro 7",
+        "role": "Static & content-driven sites",
+        "note": "Content Collections, native Fonts API, and zero unnecessary client JS.",
+        "url": "https://astro.build"
+      },
+      {
+        "name": "@carlosreyesdev/ui",
+        "role": "Personal design system",
+        "note": "Lit 3 Web Components with semantic dark-first CSS tokens.",
+        "url": "https://ui.carlosreyes.me"
+      },
+      {
+        "name": "TypeScript",
+        "role": "Language",
+        "note": "Strict typing across schemas, components, and build scripts."
+      }
+    ]
+  }
+]

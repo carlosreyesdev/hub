@@ -1,0 +1,21 @@
+---
+import { getCollection } from "astro:content"
+import { PROFILE } from "@/constants/profile"
+import BaseLayout from "@/layouts/BaseLayout.astro"
+
+const projects = (await getCollection("projects")).sort(
+  (a, b) => a.data.order - b.data.order,
+)
+const notes = (await getCollection("microblog", ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
+)
+---
+
+<BaseLayout>
+  <h1>{PROFILE.name}</h1>
+  <p>{PROFILE.tagline}</p>
+  <p class="mono">
+    Scaffolding ready — {projects.length} projects and {notes.length} microblog
+    {notes.length === 1 ? "entry" : "entries"} loaded via Astro 7 Content Collections.
+  </p>
+</BaseLayout>
