@@ -1,16 +1,567 @@
 ---
-import { getCollection } from "astro:content"
+import { getCollection, render } from "astro:content"
+import { PROFILE, PROFILE_LINKS } from "@/constants/profile"
 import BaseLayout from "@/layouts/BaseLayout.astro"
+import { formatShortDate } from "@/lib/content"
+import { withBase } from "@/lib/paths"
 
-const [nowEntry] = await getCollection("now")
-const uses = await getCollection("uses")
-const experiments = await getCollection("experiments")
+const [nowEntries, usesCategories, experiments] = await Promise.all([
+  getCollection("now"),
+  getCollection("uses"),
+  getCollection("experiments"),
+])
+
+const nowEntry = nowEntries[0]
+const renderedNow = nowEntry ? await render(nowEntry) : null
+const NowContent = renderedNow?.Content
+const rssFullUrl = new URL(withBase("/rss.xml"), Astro.site).href
+
+const sandboxSnippet = `<section data-theme="light">
+  <cr-card variant="outlined">
+    <span slot="header">Scoped surface</span>
+    <cr-text tone="secondary">WCAG AA tokens adapt automatically.</cr-text>
+  </cr-card>
+</section>`
 ---
 
-<BaseLayout title="Things — Carlos Reyes">
-  <h1>Things</h1>
-  {nowEntry && <p>Status: {nowEntry.data.status}</p>}
-  <p>
-    {uses.length} uses categories · {experiments.length} lab experiments
-  </p>
+<BaseLayout
+  title="Things — Carlos Reyes"
+  description="What I am working on now, the tools I use, interactive lab experiments, and direct links."
+>
+  <div class="hub-container page-shell stack-xl">
+    <header class="page-header stack-xs">
+      <cr-heading level="1" size="2xl">Things</cr-heading>
+      <cr-text tone="secondary" measure="base">
+        A living inventory of what I am doing now, the tools behind my workflow,
+        small experiments, and places to find me online.
+      </cr-text>
+    </header>
+
+    <cr-tabs id="things-tabs" active="now">
+      <cr-tab slot="tab" panel="now">Now</cr-tab>
+      <cr-tab slot="tab" panel="uses">Uses</cr-tab>
+      <cr-tab slot="tab" panel="lab">Lab</cr-tab>
+      <cr-tab slot="tab" panel="links">Links</cr-tab>
+
+      <cr-tab-panel name="now">
+        {
+          nowEntry && NowContent && (
+            <div class="panel-body stack-lg">
+              <div class="between now-meta-strip">
+                <div class="cluster">
+                  <cr-badge variant="mint" size="sm" dot>
+                    {nowEntry.data.status}
+                  </cr-badge>
+                  <cr-text as="span" size="xs" tone="muted" mono>
+                    {nowEntry.data.location}
+                  </cr-text>
+                </div>
+                <cr-text as="span" size="xs" tone="muted" mono>
+                  Last updated {formatShortDate(nowEntry.data.updatedAt)}
+                </cr-text>
+              </div>
+
+              <div class="hub-prose">
+                <NowContent />
+              </div>
+
+              <dl class="now-grid">
+                {nowEntry.data.focus.map((item) => (
+                  <div class="now-cell">
+                    <dt>{item.label}</dt>
+                    <dd>{item.detail}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )
+        }
+      </cr-tab-panel>
+
+      <cr-tab-panel name="uses">
+        <div class="panel-body stack-md">
+          <cr-text tone="secondary" measure="base">
+            The software, languages, and habits currently powering my day-to-day
+            engineering setup.
+          </cr-text>
+
+          <cr-accordion multiple>
+            {
+              usesCategories.map((group, index) => (
+                <cr-accordion-item
+                  heading={group.data.category}
+                  open={index < 2 ? true : undefined}
+                >
+                  <div class="stack-md">
+                    <cr-text size="sm" tone="muted">
+                      {group.data.summary}
+                    </cr-text>
+
+                    <ul class="uses-list">
+                      {group.data.items.map((item) => (
+                        <li class="uses-row">
+                          <div class="uses-row-head">
+                            {item.url ? (
+                              <cr-link href={item.url} variant="accent" external>
+                                {item.name}
+                              </cr-link>
+                            ) : (
+                              <cr-text as="span" weight="medium" mono>
+                                {item.name}
+                              </cr-text>
+                            )}
+                            <cr-badge variant="outline" size="sm">
+                              {item.role}
+                            </cr-badge>
+                          </div>
+                          {item.note && (
+                            <cr-text size="sm" tone="secondary">
+                              {item.note}
+                            </cr-text>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </cr-accordion-item>
+              ))
+            }
+          </cr-accordion>
+        </div>
+      </cr-tab-panel>
+
+      <cr-tab-panel name="lab">
+        <div class="panel-body stack-xl">
+          <div class="lab-grid">
+            {
+              experiments.map((exp) => (
+                <cr-card variant="outlined" padding="md">
+                  <div slot="header" class="between">
+                    <cr-heading level="3" size="md">
+                      {exp.data.name}
+                    </cr-heading>
+                    <cr-badge
+                      variant={
+                        exp.data.status === "active" ? "mint" : "violet"
+                      }
+                      size="sm"
+                      dot={exp.data.status === "active" ? true : undefined}
+                    >
+                      {exp.data.status}
+                    </cr-badge>
+                  </div>
+
+                  <div class="stack-md">
+                    <cr-text size="sm" tone="secondary">
+                      {exp.data.description}
+                    </cr-text>
+                    <div class="cluster">
+                      {exp.data.tags.map((tag) => (
+                        <cr-tag variant="outline" size="sm">
+                          #{tag}
+                        </cr-tag>
+                      ))}
+                    </div>
+                  </div>
+
+                  {
+                    (exp.data.url || exp.data.repoUrl) && (
+                      <div slot="footer" class="cluster">
+                        {exp.data.url && (
+                          <cr-button
+                            variant="outline"
+                            size="sm"
+                            href={exp.data.url}
+                            target="_blank"
+                          >
+                            Open
+                          </cr-button>
+                        )}
+                        {exp.data.repoUrl && (
+                          <cr-button
+                            variant="ghost"
+                            size="sm"
+                            href={exp.data.repoUrl}
+                            target="_blank"
+                          >
+                            Source
+                          </cr-button>
+                        )}
+                      </div>
+                    )
+                  }
+                </cr-card>
+              ))
+            }
+          </div>
+
+          <section
+            class="sandbox-block stack-md"
+            aria-labelledby="sandbox-heading"
+          >
+            <div class="between">
+              <div class="stack-xs">
+                <cr-heading id="sandbox-heading" level="2" size="lg">
+                  Interactive lab: Scoped theme subtree
+                </cr-heading>
+                <cr-text size="sm" tone="secondary">
+                  Toggle the theme inside this isolated container without
+                  changing the rest of the page.
+                </cr-text>
+              </div>
+              <cr-segmented-control
+                id="lab-theme-switch"
+                label="Sandbox surface theme"
+                size="sm"
+                value="light"
+              ></cr-segmented-control>
+            </div>
+
+            <div class="sandbox-split">
+              <section
+                id="lab-theme-preview"
+                data-theme="light"
+                class="sandbox-preview"
+              >
+                <cr-card variant="outlined" padding="md">
+                  <div slot="header" class="between">
+                    <cr-text as="span" weight="bold" mono>
+                      Scoped surface
+                    </cr-text>
+                    <cr-badge variant="mint" size="sm" dot>
+                      WCAG AA
+                    </cr-badge>
+                  </div>
+                  <div class="stack-sm">
+                    <cr-text size="sm" tone="secondary">
+                      Every <cr-code>--cr-*</cr-code> token resolves relative to
+                      its nearest <cr-code>data-theme</cr-code> ancestor.
+                    </cr-text>
+                    <div class="cluster">
+                      <cr-button variant="primary" size="sm" id="lab-ping-btn">
+                        Test toast
+                      </cr-button>
+                      <cr-button variant="outline" size="sm" disabled>
+                        Disabled
+                      </cr-button>
+                    </div>
+                  </div>
+                </cr-card>
+              </section>
+
+              <cr-code-block
+                id="lab-code-snippet"
+                language="html"
+                code={sandboxSnippet}
+                copyable
+              ></cr-code-block>
+            </div>
+          </section>
+        </div>
+      </cr-tab-panel>
+
+      <cr-tab-panel name="links">
+        <div class="panel-body stack-lg">
+          <div class="links-ledger">
+            {
+              PROFILE_LINKS.map((link) => (
+                <a
+                  href={link.href}
+                  target={link.href.startsWith("http") ? "_blank" : undefined}
+                  rel={
+                    link.href.startsWith("http")
+                      ? "noopener noreferrer"
+                      : undefined
+                  }
+                  class="link-row"
+                >
+                  <span class="link-row-name">{link.name}</span>
+                  <span class="link-row-handle">{link.handle}</span>
+                </a>
+              ))
+            }
+          </div>
+
+          <div class="quick-copy-grid">
+            <div class="copy-card">
+              <div class="stack-xs">
+                <cr-text as="span" size="xs" tone="muted" mono>
+                  Direct email
+                </cr-text>
+                <cr-text as="span" size="sm" mono>
+                  {PROFILE.email}
+                </cr-text>
+              </div>
+              <cr-copy-button
+                data-copy-toast="Email copied to clipboard"
+                value={PROFILE.email}
+                label="Copy"
+                copied-label="Copied"
+                variant="outline"
+                size="sm"
+              ></cr-copy-button>
+            </div>
+
+            <div class="copy-card">
+              <div class="stack-xs">
+                <cr-text as="span" size="xs" tone="muted" mono>
+                  Microblog RSS
+                </cr-text>
+                <cr-text as="span" size="sm" mono truncate>
+                  {rssFullUrl}
+                </cr-text>
+              </div>
+              <cr-copy-button
+                data-copy-toast="RSS feed URL copied"
+                value={rssFullUrl}
+                label="Copy"
+                copied-label="Copied"
+                variant="outline"
+                size="sm"
+              ></cr-copy-button>
+            </div>
+          </div>
+        </div>
+      </cr-tab-panel>
+    </cr-tabs>
+  </div>
 </BaseLayout>
+
+<script>
+  import "@carlosreyesdev/ui/heading"
+  import "@carlosreyesdev/ui/text"
+  import "@carlosreyesdev/ui/tabs"
+  import "@carlosreyesdev/ui/accordion"
+  import "@carlosreyesdev/ui/badge"
+  import "@carlosreyesdev/ui/tag"
+  import "@carlosreyesdev/ui/card"
+  import "@carlosreyesdev/ui/button"
+  import "@carlosreyesdev/ui/link"
+  import "@carlosreyesdev/ui/code"
+  import "@carlosreyesdev/ui/code-block"
+  import "@carlosreyesdev/ui/copy-button"
+  import "@carlosreyesdev/ui/segmented-control"
+  import type { SegmentedOption } from "@carlosreyesdev/ui/segmented-control"
+  import { toast } from "@carlosreyesdev/ui/toast"
+
+  type TabsEl = HTMLElement & { active: string }
+  type SegmentedEl = HTMLElement & { options: SegmentedOption[]; value: string }
+  type CodeBlockEl = HTMLElement & { code: string }
+
+  const VALID_TABS = new Set(["now", "uses", "lab", "links"])
+
+  function initThingsPage() {
+    const tabs = document.getElementById("things-tabs") as TabsEl | null
+    if (tabs) {
+      const hashPanel = window.location.hash.replace(/^#/, "")
+      if (VALID_TABS.has(hashPanel)) {
+        tabs.active = hashPanel
+      }
+
+      if (!tabs.hasAttribute("data-bound")) {
+        tabs.setAttribute("data-bound", "true")
+        tabs.addEventListener("cr-tab-change", (event: Event) => {
+          const panel = (event as CustomEvent<{ panel: string }>).detail.panel
+          if (VALID_TABS.has(panel)) {
+            window.history.replaceState({}, "", `#${panel}`)
+          }
+        })
+      }
+    }
+
+    const themeSwitch = document.getElementById(
+      "lab-theme-switch",
+    ) as SegmentedEl | null
+    const preview = document.getElementById("lab-theme-preview")
+    const codeSnippet = document.getElementById(
+      "lab-code-snippet",
+    ) as CodeBlockEl | null
+
+    if (themeSwitch && preview && codeSnippet) {
+      themeSwitch.options = [
+        { value: "light", label: "Light subtree" },
+        { value: "dark", label: "Dark subtree" },
+      ]
+
+      if (!themeSwitch.hasAttribute("data-bound")) {
+        themeSwitch.setAttribute("data-bound", "true")
+        themeSwitch.addEventListener("cr-change", (event: Event) => {
+          const mode = (event as CustomEvent<{ value: string }>).detail.value
+          preview.dataset.theme = mode
+          codeSnippet.code = `<section data-theme="${mode}">\n  <cr-card variant="outlined">\n    <span slot="header">Scoped surface</span>\n    <cr-text tone="secondary">WCAG AA tokens adapt automatically.</cr-text>\n  </cr-card>\n</section>`
+        })
+      }
+    }
+
+    const pingBtn = document.getElementById("lab-ping-btn")
+    if (pingBtn && !pingBtn.hasAttribute("data-bound")) {
+      pingBtn.setAttribute("data-bound", "true")
+      pingBtn.addEventListener("cr-click", () => {
+        toast("Event dispatched from scoped <cr-button>", {
+          variant: "info",
+          duration: 2800,
+        })
+      })
+    }
+
+    document
+      .querySelectorAll<HTMLElement>("[data-copy-toast]")
+      .forEach((btn) => {
+        if (btn.hasAttribute("data-bound")) return
+        btn.setAttribute("data-bound", "true")
+        btn.addEventListener("cr-copy", () => {
+          toast(btn.dataset.copyToast || "Copied", {
+            variant: "success",
+            duration: 2800,
+          })
+        })
+      })
+  }
+
+  document.addEventListener("astro:page-load", initThingsPage)
+</script>
+
+<style>
+  .panel-body {
+    padding-top: var(--cr-space-6);
+  }
+
+  .now-meta-strip {
+    padding: var(--cr-space-3) var(--cr-space-4);
+    background: var(--cr-surface);
+    border: 1px solid var(--cr-border);
+  }
+
+  .now-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--cr-border);
+    border: 1px solid var(--cr-border);
+    margin: 0;
+  }
+
+  .now-cell {
+    background: var(--cr-bg);
+    padding: var(--cr-space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--cr-space-2);
+  }
+
+  .now-cell dt {
+    font-family: var(--cr-font-mono);
+    font-size: var(--cr-text-xs);
+    color: var(--cr-accent-text);
+  }
+
+  .now-cell dd {
+    margin: 0;
+    font-size: var(--cr-text-sm);
+    color: var(--cr-text-secondary);
+  }
+
+  .uses-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--cr-border);
+  }
+
+  .uses-row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cr-space-1);
+    padding-block: var(--cr-space-3);
+    border-bottom: 1px solid var(--cr-border);
+  }
+
+  .uses-row-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cr-space-2);
+  }
+
+  .lab-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--cr-space-5);
+  }
+
+  .sandbox-block {
+    padding-top: var(--cr-space-6);
+    border-top: 1px solid var(--cr-border);
+  }
+
+  .sandbox-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--cr-space-5);
+    align-items: start;
+  }
+
+  .sandbox-preview {
+    padding: var(--cr-space-6);
+    background: var(--cr-bg);
+    border: 1px solid var(--cr-border);
+  }
+
+  .links-ledger {
+    border-top: 1px solid var(--cr-border);
+  }
+
+  .link-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cr-space-4);
+    padding: var(--cr-space-4) var(--cr-space-3);
+    border-bottom: 1px solid var(--cr-border);
+    text-decoration: none;
+    transition: background-color var(--cr-duration-fast) var(--cr-ease-default);
+  }
+
+  .link-row:hover {
+    background: var(--cr-surface);
+  }
+
+  .link-row-name {
+    font-family: var(--cr-font-mono);
+    font-size: var(--cr-text-base);
+    color: var(--cr-text);
+  }
+
+  .link-row-handle {
+    font-family: var(--cr-font-mono);
+    font-size: var(--cr-text-sm);
+    color: var(--cr-text-muted);
+  }
+
+  .quick-copy-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--cr-space-4);
+  }
+
+  .copy-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cr-space-3);
+    padding: var(--cr-space-4);
+    background: var(--cr-surface);
+    border: 1px solid var(--cr-border);
+    min-width: 0;
+  }
+
+  @media (max-width: 860px) {
+    .now-grid,
+    .lab-grid,
+    .sandbox-split,
+    .quick-copy-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

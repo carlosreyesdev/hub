@@ -1,18 +1,25 @@
 [
   {
-    "id": "cr-ui-playground",
-    "name": "@carlosreyesdev/ui Component Workbench",
-    "description": "Interactive sandbox exploring dark/light token scoping and Shadow DOM part customization.",
+    "id": "cr-ui-workbench",
+    "name": "@carlosreyesdev/ui Component Library",
+    "description": "42 Lit 3 Web Components with dark-first CSS tokens, Shadow DOM parts, and full Storybook documentation.",
     "status": "active",
     "tags": ["lit", "css-tokens", "web-components"],
     "url": "https://ui.carlosreyes.me",
     "repoUrl": "https://github.com/carlosreyesdev/ui"
   },
   {
-    "id": "command-deck",
-    "name": "Static Command Palette Index",
-    "description": "Build-time generated search index powering ⌘K navigation across projects, notes, and actions with zero backend.",
+    "id": "static-command-deck",
+    "name": "Static Build-Time Command Deck",
+    "description": "Zero-backend ⌘K search index generated at build time by Astro and wired into <cr-command> with View Transitions.",
+    "status": "active",
+    "tags": ["astro", "cr-command", "static"]
+  },
+  {
+    "id": "scoped-theme-sandboxes",
+    "name": "Scoped Subtree Theme Switching",
+    "description": "Nesting data-theme=\"light\" surfaces inside a dark canvas to test contrast tokens without page-level toggles.",
     "status": "prototype",
-    "tags": ["astro", "ux", "static"]
+    "tags": ["css-tokens", "accessibility"]
   }
 ]

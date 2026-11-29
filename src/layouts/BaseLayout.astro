@@ -1,7 +1,13 @@
 ---
 import { Font } from "astro:assets"
 import { ClientRouter } from "astro:transitions"
-import { NAV_ITEMS, PROFILE } from "@/constants/profile"
+import "@carlosreyesdev/ui/tokens.css"
+import "@carlosreyesdev/ui/base.css"
+import "@/styles/hub.css"
+import CommandDeck from "@/components/CommandDeck.astro"
+import SiteFooter from "@/components/SiteFooter.astro"
+import SiteHeader from "@/components/SiteHeader.astro"
+import { PROFILE } from "@/constants/profile"
 import { withBase } from "@/lib/paths"
 
 interface Props {
@@ -41,131 +47,58 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site)
 
     <script is:inline>
       (() => {
-        const stored = localStorage.getItem("cr-theme")
-        if (stored === "light" || stored === "dark") {
-          document.documentElement.dataset.theme = stored
+        const syncThemeLogos = () => {
+          const isLight = document.documentElement.dataset.theme === "light"
+          const tone = isLight ? "positive" : "negative"
+          document.querySelectorAll("cr-logo[data-theme-tone]").forEach((el) => {
+            if (el.getAttribute("tone") !== tone) {
+              el.setAttribute("tone", tone)
+            }
+          })
+        }
+
+        const applyStoredTheme = () => {
+          const stored = localStorage.getItem("cr-theme")
+          if (stored === "light" || stored === "dark") {
+            document.documentElement.dataset.theme = stored
+          } else {
+            document.documentElement.dataset.theme = "dark"
+          }
+          syncThemeLogos()
+        }
+
+        applyStoredTheme()
+
+        if (!window.__hubThemeObserver) {
+          window.__hubThemeObserver = new MutationObserver(syncThemeLogos)
+          window.__hubThemeObserver.observe(document.documentElement, {
+            attributes: true,
+            attributeFilter: ["data-theme"],
+          })
+          document.addEventListener("DOMContentLoaded", syncThemeLogos)
+          document.addEventListener("astro:after-swap", applyStoredTheme)
+          document.addEventListener("astro:page-load", syncThemeLogos)
         }
       })()
     </script>
   </head>
   <body>
-    <header class="shell-header">
-      <div class="shell-inner">
-        <a class="brand" href={withBase("/")}>{PROFILE.handle}</a>
-        <nav aria-label="Primary">
-          <ul class="nav-list">
-            {
-              NAV_ITEMS.map((item) => (
-                <li>
-                  <a href={withBase(item.path)}>{item.label}</a>
-                </li>
-              ))
-            }
-          </ul>
-        </nav>
-      </div>
-    </header>
+    <SiteHeader />
 
-    <main class="shell-main">
+    <main id="main">
       <slot />
     </main>
 
-    <style is:global>
-      :root {
-        color-scheme: dark;
-        --hub-bg: #0a0a0a;
-        --hub-surface: #121212;
-        --hub-border: #2b2b2b;
-        --hub-text: #dbe1e6;
-        --hub-muted: #8c98a4;
-        --hub-accent: #33dfbd;
-      }
+    <SiteFooter />
+    <CommandDeck />
+    <cr-toaster
+      placement="bottom-right"
+      max="3"
+      transition:persist="toaster"
+    ></cr-toaster>
 
-      [data-theme="light"] {
-        color-scheme: light;
-        --hub-bg: #ffffff;
-        --hub-surface: #f6f8f9;
-        --hub-border: #dbe1e6;
-        --hub-text: #0a0a0a;
-        --hub-muted: #464d54;
-        --hub-accent: #0c7863;
-      }
-
-      *,
-      *::before,
-      *::after {
-        box-sizing: border-box;
-      }
-
-      body {
-        margin: 0;
-        background: var(--hub-bg);
-        color: var(--hub-text);
-        font-family: var(--font-roboto), system-ui, sans-serif;
-        line-height: 1.5;
-      }
-
-      h1,
-      h2,
-      h3,
-      code,
-      .mono {
-        font-family: var(--font-roboto-mono), ui-monospace, monospace;
-      }
-
-      a {
-        color: inherit;
-      }
-    </style>
-
-    <style>
-      .shell-header {
-        border-bottom: 1px solid var(--hub-border);
-      }
-
-      .shell-inner,
-      .shell-main {
-        max-width: 1120px;
-        margin-inline: auto;
-        padding-inline: 1.5rem;
-      }
-
-      .shell-inner {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        height: 3.5rem;
-      }
-
-      .brand {
-        font-family: var(--font-roboto-mono), ui-monospace, monospace;
-        font-weight: 700;
-        text-decoration: none;
-        color: var(--hub-accent);
-      }
-
-      .nav-list {
-        display: flex;
-        gap: 1.25rem;
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        font-family: var(--font-roboto-mono), ui-monospace, monospace;
-        font-size: 0.875rem;
-      }
-
-      .nav-list a {
-        text-decoration: none;
-        color: var(--hub-muted);
-      }
-
-      .nav-list a:hover {
-        color: var(--hub-text);
-      }
-
-      .shell-main {
-        padding-block: 3rem;
-      }
-    </style>
+    <script>
+      import "@carlosreyesdev/ui/toast"
+    </script>
   </body>
 </html>

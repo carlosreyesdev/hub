@@ -1,22 +1,217 @@
 ---
-import { getCollection } from "astro:content"
+import StreamItem from "@/components/StreamItem.astro"
 import BaseLayout from "@/layouts/BaseLayout.astro"
+import { getPublishedMicroblog } from "@/lib/content"
+import { withBase } from "@/lib/paths"
 
-const entries = (
-  await getCollection("microblog", ({ data }) => !data.draft)
-).sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
+const entries = await getPublishedMicroblog()
+const allTags = Array.from(
+  new Set(entries.flatMap((entry) => entry.data.tags)),
+).sort()
 ---
 
-<BaseLayout title="Microblog — Carlos Reyes">
-  <h1>Microblog</h1>
-  <ul>
-    {
-      entries.map((entry) => (
-        <li>
-          <strong>{entry.data.title ?? entry.data.kind}</strong> —{" "}
-          {entry.data.publishedAt.toISOString().slice(0, 10)}
-        </li>
-      ))
-    }
-  </ul>
+<BaseLayout
+  title="Microblog — Carlos Reyes"
+  description="Short notes, code snippets, curated links, and build logs."
+>
+  <div class="hub-container page-shell stack-lg">
+    <header class="page-header between">
+      <div class="stack-xs">
+        <cr-heading level="1" size="2xl">Microblog</cr-heading>
+        <cr-text tone="secondary" measure="base">
+          Short field notes, code snippets, bookmarks, and build-in-public logs.
+        </cr-text>
+      </div>
+
+      <cr-button variant="outline" size="sm" href={withBase("/rss.xml")}>
+        RSS feed
+      </cr-button>
+    </header>
+
+    <div class="controls-bar stack-md">
+      <div class="between">
+        <div class="segmented-scroll">
+          <cr-segmented-control
+            id="microblog-kind-filter"
+            label="Filter microblog by entry type"
+            size="sm"
+            value="all"
+          ></cr-segmented-control>
+        </div>
+
+        <cr-text id="microblog-count" as="span" size="xs" tone="muted" mono>
+          {entries.length} {entries.length === 1 ? "entry" : "entries"}
+        </cr-text>
+      </div>
+
+      {
+        allTags.length > 0 && (
+          <div class="cluster" role="group" aria-label="Filter by tag">
+            {allTags.map((tag) => (
+              <cr-tag selectable variant="outline" size="sm" data-tag-filter={tag}>
+                #{tag}
+              </cr-tag>
+            ))}
+          </div>
+        )
+      }
+    </div>
+
+    <section id="microblog-list" aria-label="Microblog entries">
+      {entries.map((entry) => <StreamItem entry={entry} />)}
+    </section>
+
+    <div id="microblog-empty" hidden>
+      <cr-empty-state
+        compact
+        heading="No matching entries"
+        description="No posts match the current type and tag combination."
+      >
+        <cr-button
+          slot="actions"
+          variant="outline"
+          size="sm"
+          id="microblog-reset"
+        >
+          Reset filters
+        </cr-button>
+      </cr-empty-state>
+    </div>
+  </div>
 </BaseLayout>
+
+<script>
+  import "@carlosreyesdev/ui/heading"
+  import "@carlosreyesdev/ui/text"
+  import "@carlosreyesdev/ui/button"
+  import "@carlosreyesdev/ui/tag"
+  import "@carlosreyesdev/ui/segmented-control"
+  import "@carlosreyesdev/ui/empty-state"
+  import type { SegmentedOption } from "@carlosreyesdev/ui/segmented-control"
+
+  type SegmentedEl = HTMLElement & {
+    options: SegmentedOption[]
+    value: string
+  }
+
+  type TagEl = HTMLElement & {
+    selected: boolean
+    variant: string
+  }
+
+  function initMicroblog() {
+    const kindControl = document.getElementById(
+      "microblog-kind-filter",
+    ) as SegmentedEl | null
+    const list = document.getElementById("microblog-list")
+    const empty = document.getElementById("microblog-empty")
+    const countEl = document.getElementById("microblog-count")
+    const resetBtn = document.getElementById("microblog-reset")
+
+    if (!kindControl || !list || !empty) return
+
+    kindControl.options = [
+      { value: "all", label: "All" },
+      { value: "note", label: "Notes" },
+      { value: "snippet", label: "Snippets" },
+      { value: "link", label: "Links" },
+      { value: "log", label: "Logs" },
+    ]
+
+    const tagEls = Array.from(
+      document.querySelectorAll<TagEl>("[data-tag-filter]"),
+    )
+
+    const params = new URLSearchParams(window.location.search)
+    let activeKind = params.get("kind") || "all"
+    let activeTag = params.get("tag") || ""
+
+    const syncUrl = () => {
+      const next = new URL(window.location.href)
+      if (activeKind && activeKind !== "all") {
+        next.searchParams.set("kind", activeKind)
+      } else {
+        next.searchParams.delete("kind")
+      }
+      if (activeTag) {
+        next.searchParams.set("tag", activeTag)
+      } else {
+        next.searchParams.delete("tag")
+      }
+      window.history.replaceState({}, "", next)
+    }
+
+    const renderFilter = () => {
+      kindControl.value = activeKind
+
+      tagEls.forEach((tag) => {
+        const isSelected = tag.dataset.tagFilter === activeTag
+        tag.selected = isSelected
+        tag.variant = isSelected ? "mint" : "outline"
+      })
+
+      const items = list.querySelectorAll<HTMLElement>("[data-stream-item]")
+      let visible = 0
+
+      items.forEach((item) => {
+        const kindOk = activeKind === "all" || item.dataset.kind === activeKind
+        const itemTags = (item.dataset.tags || "").split(",").filter(Boolean)
+        const tagOk = !activeTag || itemTags.includes(activeTag)
+        const show = kindOk && tagOk
+        item.hidden = !show
+        if (show) visible += 1
+      })
+
+      empty.hidden = visible > 0
+      if (countEl) {
+        countEl.textContent = `${visible} ${visible === 1 ? "entry" : "entries"}`
+      }
+    }
+
+    renderFilter()
+
+    if (!kindControl.hasAttribute("data-bound")) {
+      kindControl.setAttribute("data-bound", "true")
+      kindControl.addEventListener("cr-change", (event: Event) => {
+        activeKind = (event as CustomEvent<{ value: string }>).detail.value
+        syncUrl()
+        renderFilter()
+      })
+    }
+
+    tagEls.forEach((tag) => {
+      if (tag.hasAttribute("data-bound")) return
+      tag.setAttribute("data-bound", "true")
+      tag.addEventListener("cr-select", () => {
+        const clicked = tag.dataset.tagFilter || ""
+        activeTag = activeTag === clicked ? "" : clicked
+        syncUrl()
+        renderFilter()
+      })
+    })
+
+    if (resetBtn && !resetBtn.hasAttribute("data-bound")) {
+      resetBtn.setAttribute("data-bound", "true")
+      resetBtn.addEventListener("cr-click", () => {
+        activeKind = "all"
+        activeTag = ""
+        syncUrl()
+        renderFilter()
+      })
+    }
+  }
+
+  document.addEventListener("astro:page-load", initMicroblog)
+</script>
+
+<style>
+  .controls-bar {
+    padding-bottom: var(--cr-space-4);
+    border-bottom: 1px solid var(--cr-border);
+  }
+
+  .segmented-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+</style>

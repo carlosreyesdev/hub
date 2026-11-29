@@ -1,0 +1,228 @@
+---
+import { render } from "astro:content"
+import BaseLayout from "@/layouts/BaseLayout.astro"
+import {
+  formatShortDate,
+  getChronologicalMicroblog,
+  microblogKindBadge,
+  stripMarkdownSummary,
+} from "@/lib/content"
+import { withBase } from "@/lib/paths"
+
+export async function getStaticPaths() {
+  const entries = await getChronologicalMicroblog()
+  return entries.map((entry, index) => ({
+    params: { id: entry.id },
+    props: {
+      entry,
+      prevEntry: entries[index + 1] ?? null,
+      nextEntry: entries[index - 1] ?? null,
+    },
+  }))
+}
+
+const { entry, prevEntry, nextEntry } = Astro.props
+const { Content } = await render(entry)
+const kindBadge = microblogKindBadge(entry.data.kind)
+const pageTitle = entry.data.title ?? `${kindBadge.label} — ${formatShortDate(entry.data.publishedAt)}`
+const permalink = new URL(Astro.url.pathname, Astro.site).href
+---
+
+<BaseLayout
+  title={`${pageTitle} — Microblog — Carlos Reyes`}
+  description={stripMarkdownSummary(entry.body, 160)}
+>
+  <article class="hub-container page-shell stack-xl">
+    <header class="page-header stack-md">
+      <cr-breadcrumb label="Microblog navigation">
+        <cr-breadcrumb-item href={withBase("/")}>Home</cr-breadcrumb-item>
+        <cr-breadcrumb-item href={withBase("/microblog/")}>
+          Microblog
+        </cr-breadcrumb-item>
+        <cr-breadcrumb-item current>{entry.id}</cr-breadcrumb-item>
+      </cr-breadcrumb>
+
+      <div class="between">
+        <div class="cluster">
+          <cr-text as="span" size="xs" tone="muted" mono>
+            {formatShortDate(entry.data.publishedAt)}
+          </cr-text>
+          <cr-badge variant={kindBadge.variant} size="sm">
+            {kindBadge.label}
+          </cr-badge>
+          {
+            entry.data.project && (
+              <cr-link
+                href={withBase(`/projects/${entry.data.project.id}/`)}
+                variant="muted"
+              >
+                @{entry.data.project.id}
+              </cr-link>
+            )
+          }
+        </div>
+
+        <cr-copy-button
+          id="copy-entry-permalink"
+          value={permalink}
+          label="Copy link"
+          copied-label="Copied"
+          variant="outline"
+          size="sm"
+        ></cr-copy-button>
+      </div>
+
+      {
+        entry.data.title && (
+          <cr-heading level="1" size="3xl">{entry.data.title}</cr-heading>
+        )
+      }
+
+      {
+        entry.data.kind === "link" && entry.data.linkUrl && (
+          <div class="link-reference">
+            <cr-text as="span" size="xs" tone="muted" mono>
+              Referenced URL
+            </cr-text>
+            <cr-link href={entry.data.linkUrl} variant="accent" external>
+              {entry.data.linkTitle ?? entry.data.linkUrl}
+            </cr-link>
+          </div>
+        )
+      }
+    </header>
+
+    <div class="hub-prose">
+      <Content />
+    </div>
+
+    {
+      entry.data.tags.length > 0 && (
+        <div class="cluster entry-tags">
+          {entry.data.tags.map((tag) => (
+            <a
+              href={withBase(`/microblog/?tag=${encodeURIComponent(tag)}`)}
+              class="tag-anchor"
+            >
+              <cr-tag variant="outline" size="sm">
+                #{tag}
+              </cr-tag>
+            </a>
+          ))}
+        </div>
+      )
+    }
+
+    <nav class="entry-pager" aria-label="Adjacent entries">
+      <div>
+        {
+          prevEntry && (
+            <a
+              href={withBase(`/microblog/${prevEntry.id}/`)}
+              class="pager-link"
+            >
+              <span class="pager-label">Older</span>
+              <span class="pager-title">
+                {prevEntry.data.title ?? prevEntry.id}
+              </span>
+            </a>
+          )
+        }
+      </div>
+      <div class="pager-right">
+        {
+          nextEntry && (
+            <a
+              href={withBase(`/microblog/${nextEntry.id}/`)}
+              class="pager-link"
+            >
+              <span class="pager-label">Newer</span>
+              <span class="pager-title">
+                {nextEntry.data.title ?? nextEntry.id}
+              </span>
+            </a>
+          )
+        }
+      </div>
+    </nav>
+  </article>
+</BaseLayout>
+
+<script>
+  import "@carlosreyesdev/ui/breadcrumb"
+  import "@carlosreyesdev/ui/heading"
+  import "@carlosreyesdev/ui/text"
+  import "@carlosreyesdev/ui/badge"
+  import "@carlosreyesdev/ui/tag"
+  import "@carlosreyesdev/ui/link"
+  import "@carlosreyesdev/ui/copy-button"
+  import { toast } from "@carlosreyesdev/ui/toast"
+
+  function initEntryPage() {
+    const copyBtn = document.getElementById("copy-entry-permalink")
+    if (copyBtn && !copyBtn.hasAttribute("data-bound")) {
+      copyBtn.setAttribute("data-bound", "true")
+      copyBtn.addEventListener("cr-copy", () => {
+        toast("Entry link copied", { variant: "success", duration: 2800 })
+      })
+    }
+  }
+
+  document.addEventListener("astro:page-load", initEntryPage)
+</script>
+
+<style>
+  .link-reference {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cr-space-1);
+    padding: var(--cr-space-3) var(--cr-space-4);
+    background: var(--cr-surface);
+    border: 1px solid var(--cr-border);
+    border-left: 2px solid var(--cr-secondary);
+  }
+
+  .entry-tags {
+    padding-top: var(--cr-space-4);
+    border-top: 1px solid var(--cr-border);
+  }
+
+  .tag-anchor {
+    text-decoration: none;
+  }
+
+  .entry-pager {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--cr-space-4);
+    padding-top: var(--cr-space-6);
+    border-top: 1px solid var(--cr-border);
+  }
+
+  .pager-right {
+    text-align: right;
+  }
+
+  .pager-link {
+    display: inline-flex;
+    flex-direction: column;
+    gap: var(--cr-space-1);
+    text-decoration: none;
+  }
+
+  .pager-label {
+    font-family: var(--cr-font-mono);
+    font-size: var(--cr-text-xs);
+    color: var(--cr-text-muted);
+  }
+
+  .pager-title {
+    font-family: var(--cr-font-mono);
+    font-size: var(--cr-text-sm);
+    color: var(--cr-text);
+  }
+
+  .pager-link:hover .pager-title {
+    color: var(--cr-accent-text);
+  }
+</style>

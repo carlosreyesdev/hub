@@ -1,21 +1,500 @@
 ---
 import { getCollection } from "astro:content"
-import { PROFILE } from "@/constants/profile"
+import mePhoto from "@/assets/me.png"
+import ProjectInspectorDrawer from "@/components/ProjectInspectorDrawer.astro"
+import StreamItem from "@/components/StreamItem.astro"
+import { PROFILE, PROFILE_LINKS } from "@/constants/profile"
 import BaseLayout from "@/layouts/BaseLayout.astro"
+import {
+  formatShortDate,
+  getAllProjects,
+  getPublishedMicroblog,
+  projectStatusBadge,
+} from "@/lib/content"
+import { withBase } from "@/lib/paths"
 
-const projects = (await getCollection("projects")).sort(
-  (a, b) => a.data.order - b.data.order,
-)
-const notes = (await getCollection("microblog", ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf(),
-)
+const [projects, entries, nowEntries] = await Promise.all([
+  getAllProjects(),
+  getPublishedMicroblog(),
+  getCollection("now"),
+])
+
+const nowEntry = nowEntries[0]
+const activeProjects = projects.slice(0, 5)
+const recentEntries = entries.slice(0, 6)
 ---
 
-<BaseLayout>
-  <h1>{PROFILE.name}</h1>
-  <p>{PROFILE.tagline}</p>
-  <p class="mono">
-    Scaffolding ready — {projects.length} projects and {notes.length} microblog
-    {notes.length === 1 ? "entry" : "entries"} loaded via Astro 7 Content Collections.
-  </p>
+<BaseLayout
+  title={`${PROFILE.name} — Personal Hub`}
+  description={PROFILE.tagline}
+>
+  <div class="hub-container page-shell stack-xl">
+    <section class="masthead" aria-label="Introduction">
+      <div class="masthead-identity">
+        <cr-avatar
+          src={mePhoto.src}
+          name={PROFILE.name}
+          size="lg"
+          shape="square"
+          status="online"
+        ></cr-avatar>
+        <div class="stack-xs">
+          <cr-heading level="1" size="2xl">{PROFILE.name}</cr-heading>
+          <cr-text tone="secondary" measure="base">
+            {PROFILE.tagline}
+          </cr-text>
+        </div>
+      </div>
+
+      <div class="cluster">
+        <cr-button variant="primary" size="sm" href={withBase("/projects/")}>
+          Explore projects
+        </cr-button>
+        <cr-button variant="outline" size="sm" data-open-command-home>
+          Command deck (⌘K)
+        </cr-button>
+      </div>
+    </section>
+
+    <div class="workbench-grid">
+      <section class="stream-plane" aria-labelledby="stream-heading">
+        <div class="plane-header">
+          <cr-heading id="stream-heading" level="2" size="lg">
+            Recent stream
+          </cr-heading>
+          <div class="segmented-scroll">
+            <cr-segmented-control
+              id="home-stream-filter"
+              label="Filter stream by type"
+              size="sm"
+              value="all"
+            ></cr-segmented-control>
+          </div>
+        </div>
+
+        <div id="home-stream-list" class="stream-list">
+          {recentEntries.map((entry) => <StreamItem entry={entry} compact />)}
+        </div>
+
+        <div id="home-stream-empty" hidden>
+          <cr-empty-state
+            compact
+            heading="No entries in this category yet"
+            description="Switch back to All to see recent notes, snippets, links, and project logs."
+          >
+            <cr-button
+              slot="actions"
+              variant="outline"
+              size="sm"
+              id="home-stream-reset"
+            >
+              Show all
+            </cr-button>
+          </cr-empty-state>
+        </div>
+
+        <div class="stream-more">
+          <cr-link href={withBase("/microblog/")} variant="accent">
+            Browse full microblog archive ({entries.length})
+          </cr-link>
+        </div>
+      </section>
+
+      <aside class="sidecar-plane" aria-label="Now, active projects, and contact">
+        {
+          nowEntry && (
+            <section class="sidecar-block stack-md" aria-labelledby="now-heading">
+              <div class="between">
+                <cr-heading id="now-heading" level="2" size="md">
+                  Now
+                </cr-heading>
+                <cr-badge variant="mint" size="sm" dot>
+                  {nowEntry.data.status}
+                </cr-badge>
+              </div>
+
+              <dl class="focus-ledger">
+                {nowEntry.data.focus.map((item) => (
+                  <div class="focus-row">
+                    <dt>{item.label}</dt>
+                    <dd>{item.detail}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              <div class="between">
+                <cr-text as="span" size="xs" tone="muted" mono>
+                  Updated {formatShortDate(nowEntry.data.updatedAt)}
+                </cr-text>
+                <cr-link
+                  href={withBase("/things/#now")}
+                  variant="muted"
+                  class="sidecar-link"
+                >
+                  Read more
+                </cr-link>
+              </div>
+            </section>
+          )
+        }
+
+        <section
+          class="sidecar-block stack-md"
+          aria-labelledby="projects-ledger-heading"
+        >
+          <div class="between">
+            <cr-heading id="projects-ledger-heading" level="2" size="md">
+              Projects
+            </cr-heading>
+            <cr-link
+              href={withBase("/projects/")}
+              variant="muted"
+              class="sidecar-link"
+            >
+              Index ({projects.length})
+            </cr-link>
+          </div>
+
+          <ul class="project-ledger">
+            {
+              activeProjects.map((project) => {
+                const status = projectStatusBadge(project.data.status)
+                return (
+                  <li class="project-ledger-row">
+                    <button
+                      type="button"
+                      class="project-ledger-btn"
+                      data-inspect-project={project.id}
+                    >
+                      <span class="project-ledger-main">
+                        <span class="project-ledger-name">
+                          {project.data.name}
+                        </span>
+                        <span class="project-ledger-cat">
+                          {project.data.category}
+                        </span>
+                      </span>
+                      <cr-badge
+                        variant={status.variant}
+                        size="sm"
+                        dot={status.dot ? true : undefined}
+                      >
+                        {status.label}
+                      </cr-badge>
+                    </button>
+                  </li>
+                )
+              })
+            }
+          </ul>
+
+          <cr-text size="xs" tone="muted" mono>
+            Select any project to open the quick inspector.
+          </cr-text>
+        </section>
+
+        <section
+          class="sidecar-block stack-md"
+          aria-labelledby="contact-heading"
+        >
+          <cr-heading id="contact-heading" level="2" size="md">
+            Direct contact
+          </cr-heading>
+
+          <div class="contact-box">
+            <cr-text as="span" size="sm" mono>
+              {PROFILE.email}
+            </cr-text>
+            <cr-copy-button
+              id="home-copy-email"
+              value={PROFILE.email}
+              label="Copy"
+              copied-label="Copied"
+              variant="outline"
+              size="sm"
+            ></cr-copy-button>
+          </div>
+
+          <div class="cluster-md contact-links">
+            {
+              PROFILE_LINKS.filter((l) => l.kind !== "contact").map((link) => (
+                <cr-link href={link.href} variant="muted" external>
+                  {link.name}
+                </cr-link>
+              ))
+            }
+          </div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <ProjectInspectorDrawer projects={projects} />
 </BaseLayout>
+
+<script>
+  import "@carlosreyesdev/ui/avatar"
+  import "@carlosreyesdev/ui/heading"
+  import "@carlosreyesdev/ui/text"
+  import "@carlosreyesdev/ui/button"
+  import "@carlosreyesdev/ui/badge"
+  import "@carlosreyesdev/ui/link"
+  import "@carlosreyesdev/ui/copy-button"
+  import "@carlosreyesdev/ui/segmented-control"
+  import "@carlosreyesdev/ui/empty-state"
+  import type { SegmentedOption } from "@carlosreyesdev/ui/segmented-control"
+  import { toast } from "@carlosreyesdev/ui/toast"
+
+  type SegmentedEl = HTMLElement & {
+    options: SegmentedOption[]
+    value: string
+  }
+
+  function initHome() {
+    const cmdBtn = document.querySelector("[data-open-command-home]")
+    if (cmdBtn && !cmdBtn.hasAttribute("data-bound")) {
+      cmdBtn.setAttribute("data-bound", "true")
+      cmdBtn.addEventListener("cr-click", () => {
+        window.dispatchEvent(new CustomEvent("hub:open-command"))
+      })
+    }
+
+    const copyBtn = document.getElementById("home-copy-email")
+    if (copyBtn && !copyBtn.hasAttribute("data-bound")) {
+      copyBtn.setAttribute("data-bound", "true")
+      copyBtn.addEventListener("cr-copy", () => {
+        toast("Email copied to clipboard", { variant: "success", duration: 2800 })
+      })
+    }
+
+    const filter = document.getElementById(
+      "home-stream-filter",
+    ) as SegmentedEl | null
+    const list = document.getElementById("home-stream-list")
+    const empty = document.getElementById("home-stream-empty")
+    const resetBtn = document.getElementById("home-stream-reset")
+
+    if (!filter || !list || !empty) return
+
+    filter.options = [
+      { value: "all", label: "All" },
+      { value: "note", label: "Notes" },
+      { value: "snippet", label: "Snippets" },
+      { value: "link", label: "Links" },
+      { value: "log", label: "Logs" },
+    ]
+
+    const applyFilter = (kind: string) => {
+      const items = list.querySelectorAll<HTMLElement>("[data-stream-item]")
+      let visible = 0
+      items.forEach((item) => {
+        const match = kind === "all" || item.dataset.kind === kind
+        item.hidden = !match
+        if (match) visible += 1
+      })
+      empty.hidden = visible > 0
+    }
+
+    if (!filter.hasAttribute("data-bound")) {
+      filter.setAttribute("data-bound", "true")
+      filter.addEventListener("cr-change", (event: Event) => {
+        const value = (event as CustomEvent<{ value: string }>).detail.value
+        applyFilter(value)
+      })
+    }
+
+    if (resetBtn && !resetBtn.hasAttribute("data-bound")) {
+      resetBtn.setAttribute("data-bound", "true")
+      resetBtn.addEventListener("cr-click", () => {
+        filter.value = "all"
+        applyFilter("all")
+      })
+    }
+  }
+
+  document.addEventListener("astro:page-load", initHome)
+</script>
+
+<style>
+  .masthead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--cr-space-6);
+    padding-bottom: var(--cr-space-8);
+    border-bottom: 1px solid var(--cr-border);
+  }
+
+  .masthead-identity {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--cr-space-4);
+  }
+
+  .workbench-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(290px, 0.85fr);
+    gap: var(--cr-space-10);
+    align-items: start;
+  }
+
+  .stream-plane {
+    min-width: 0;
+  }
+
+  .plane-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cr-space-3);
+    padding-bottom: var(--cr-space-4);
+    border-bottom: 1px solid var(--cr-border);
+  }
+
+  .segmented-scroll {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .stream-more {
+    padding-top: var(--cr-space-5);
+    font-family: var(--cr-font-mono);
+    font-size: var(--cr-text-sm);
+  }
+
+  .sidecar-plane {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--cr-space-8);
+    padding-left: var(--cr-space-8);
+    border-left: 1px solid var(--cr-border);
+  }
+
+  .sidecar-link {
+    font-family: var(--cr-font-mono);
+    font-size: var(--cr-text-xs);
+  }
+
+  .sidecar-block {
+    padding-bottom: var(--cr-space-6);
+    border-bottom: 1px solid var(--cr-border);
+  }
+
+  .sidecar-block:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .focus-ledger {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--cr-space-3);
+  }
+
+  .focus-row {
+    display: grid;
+    grid-template-columns: 5.75rem minmax(0, 1fr);
+    gap: var(--cr-space-3);
+    align-items: baseline;
+    font-size: var(--cr-text-sm);
+  }
+
+  .focus-row dt {
+    font-family: var(--cr-font-mono);
+    font-size: var(--cr-text-xs);
+    color: var(--cr-text-muted);
+  }
+
+  .focus-row dd {
+    margin: 0;
+    color: var(--cr-text-secondary);
+  }
+
+  .project-ledger {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--cr-border);
+  }
+
+  .project-ledger-row {
+    border-bottom: 1px solid var(--cr-border);
+  }
+
+  .project-ledger-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cr-space-3);
+    padding: var(--cr-space-3) var(--cr-space-2);
+    background: transparent;
+    border: 0;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color var(--cr-duration-fast) var(--cr-ease-default);
+  }
+
+  .project-ledger-btn:hover {
+    background: var(--cr-surface);
+  }
+
+  .project-ledger-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .project-ledger-name {
+    font-family: var(--cr-font-mono);
+    font-size: var(--cr-text-sm);
+    font-weight: var(--cr-font-medium);
+    color: var(--cr-text);
+  }
+
+  .project-ledger-cat {
+    font-size: var(--cr-text-xs);
+    color: var(--cr-text-muted);
+  }
+
+  .contact-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cr-space-2);
+    padding: var(--cr-space-3);
+    background: var(--cr-surface);
+    border: 1px solid var(--cr-border);
+  }
+
+  .contact-links {
+    font-family: var(--cr-font-mono);
+    font-size: var(--cr-text-xs);
+  }
+
+  @media (max-width: 920px) {
+    .workbench-grid {
+      grid-template-columns: 1fr;
+      gap: var(--cr-space-8);
+    }
+
+    .sidecar-plane {
+      padding-left: 0;
+      border-left: 0;
+      padding-top: var(--cr-space-6);
+      border-top: 1px solid var(--cr-border);
+    }
+  }
+
+  @media (max-width: 540px) {
+    .masthead-identity {
+      flex-direction: column;
+    }
+  }
+</style>

@@ -1,21 +1,444 @@
 ---
-import { getCollection } from "astro:content"
+import { Image } from "astro:assets"
+import ProjectInspectorDrawer from "@/components/ProjectInspectorDrawer.astro"
 import BaseLayout from "@/layouts/BaseLayout.astro"
+import {
+  formatProjectYear,
+  getAllProjects,
+  projectStatusBadge,
+} from "@/lib/content"
+import { withBase } from "@/lib/paths"
 
-const projects = (await getCollection("projects")).sort(
-  (a, b) => a.data.order - b.data.order,
-)
+const projects = await getAllProjects()
+
+const tableRows = projects.map((project) => {
+  const status = projectStatusBadge(project.data.status)
+  return {
+    id: project.id,
+    name: project.data.name,
+    category: project.data.category,
+    status: status.label,
+    statusVariant: status.variant,
+    statusDot: status.dot,
+    rawStatus: project.data.status,
+    role: project.data.role ?? "Engineer",
+    year: formatProjectYear(project),
+    detailHref: withBase(`/projects/${project.id}/`),
+  }
+})
 ---
 
-<BaseLayout title="Projects — Carlos Reyes">
-  <h1>Projects</h1>
-  <ul>
-    {
-      projects.map((project) => (
-        <li>
-          <strong>{project.data.name}</strong> — {project.data.summary}
-        </li>
-      ))
-    }
-  </ul>
+<BaseLayout
+  title="Projects — Carlos Reyes"
+  description="Products, client websites, and open-source tools built by Carlos Reyes."
+>
+  <div class="hub-container page-shell stack-lg">
+    <header class="page-header between">
+      <div class="stack-xs">
+        <cr-heading level="1" size="2xl">Projects</cr-heading>
+        <cr-text tone="secondary" measure="base">
+          Products, client work, and open-source tooling. Switch between visual
+          cards and the sortable index table, or inspect any project in place.
+        </cr-text>
+      </div>
+
+      <cr-segmented-control
+        id="projects-view-toggle"
+        label="Projects display mode"
+        size="sm"
+        value="cards"
+      ></cr-segmented-control>
+    </header>
+
+    <div class="filter-bar between">
+      <div class="cluster" role="group" aria-label="Filter projects by status">
+        <cr-tag
+          selectable
+          selected
+          variant="mint"
+          size="sm"
+          data-status-filter="all"
+        >
+          All ({projects.length})
+        </cr-tag>
+        <cr-tag selectable variant="outline" size="sm" data-status-filter="live">
+          Live ({projects.filter((p) => p.data.status === "live").length})
+        </cr-tag>
+        <cr-tag
+          selectable
+          variant="outline"
+          size="sm"
+          data-status-filter="replaced"
+        >
+          Replaced ({projects.filter((p) => p.data.status === "replaced").length})
+        </cr-tag>
+        <cr-tag
+          selectable
+          variant="outline"
+          size="sm"
+          data-status-filter="discontinued"
+        >
+          Archived ({projects.filter((p) => p.data.status === "discontinued").length})
+        </cr-tag>
+      </div>
+
+      <cr-text id="projects-count" as="span" size="xs" tone="muted" mono>
+        Showing {projects.length} of {projects.length}
+      </cr-text>
+    </div>
+
+    <section id="projects-cards-view" class="projects-grid" aria-label="Project cards">
+      {
+        projects.map((project) => {
+          const status = projectStatusBadge(project.data.status)
+          return (
+            <div data-project-card data-status={project.data.status}>
+              <cr-card variant="outlined" padding="none" interactive>
+                <div class="card-cover">
+                  {project.data.cover ? (
+                    <Image
+                      src={project.data.cover}
+                      alt={`${project.data.name} preview`}
+                      width={720}
+                      class="cover-img"
+                    />
+                  ) : (
+                    <div class="cover-monogram" aria-hidden="true">
+                      <cr-logo variant="mark" size="lg" />
+                      <span class="cover-monogram-tag">{project.data.name}</span>
+                    </div>
+                  )}
+                </div>
+
+                <div class="card-body stack-md">
+                  <div class="between">
+                    <cr-heading level="2" size="lg">
+                      {project.data.name}
+                    </cr-heading>
+                    <cr-badge
+                      variant={status.variant}
+                      size="sm"
+                      dot={status.dot ? true : undefined}
+                    >
+                      {status.label}
+                    </cr-badge>
+                  </div>
+
+                  <cr-text size="sm" tone="secondary">
+                    {project.data.summary}
+                  </cr-text>
+
+                  <div class="cluster">
+                    {project.data.stack.slice(0, 4).map((tech) => (
+                      <cr-tag variant="outline" size="sm">
+                        {tech}
+                      </cr-tag>
+                    ))}
+                    {project.data.stack.length > 4 && (
+                      <cr-text as="span" size="xs" tone="muted" mono>
+                        +{project.data.stack.length - 4}
+                      </cr-text>
+                    )}
+                  </div>
+                </div>
+
+                <div slot="footer" class="between card-footer">
+                  <cr-text as="span" size="xs" tone="muted" mono>
+                    {project.data.category} · {formatProjectYear(project)}
+                  </cr-text>
+
+                  <div class="cluster">
+                    <cr-button
+                      variant="ghost"
+                      size="sm"
+                      data-inspect-project={project.id}
+                    >
+                      Inspect
+                    </cr-button>
+                    <cr-button
+                      variant="outline"
+                      size="sm"
+                      href={withBase(`/projects/${project.id}/`)}
+                    >
+                      Details
+                    </cr-button>
+                  </div>
+                </div>
+              </cr-card>
+            </div>
+          )
+        })
+      }
+    </section>
+
+    <section
+      id="projects-table-view"
+      class="stack-md"
+      aria-label="Project index table"
+      hidden
+    >
+      <cr-table id="projects-table" striped hoverable>
+        <cr-empty-state
+          slot="empty"
+          compact
+          heading="No projects match this status"
+          description="Select All above to view the full project ledger."
+        ></cr-empty-state>
+      </cr-table>
+    </section>
+  </div>
+
+  <script
+    id="projects-table-rows"
+    type="application/json"
+    is:inline
+    set:html={JSON.stringify(tableRows)}
+  ></script>
+
+  <ProjectInspectorDrawer projects={projects} />
 </BaseLayout>
+
+<script>
+  import "@carlosreyesdev/ui/heading"
+  import "@carlosreyesdev/ui/text"
+  import "@carlosreyesdev/ui/card"
+  import "@carlosreyesdev/ui/badge"
+  import "@carlosreyesdev/ui/tag"
+  import "@carlosreyesdev/ui/button"
+  import "@carlosreyesdev/ui/logo"
+  import "@carlosreyesdev/ui/segmented-control"
+  import "@carlosreyesdev/ui/table"
+  import "@carlosreyesdev/ui/empty-state"
+  import type { SegmentedOption } from "@carlosreyesdev/ui/segmented-control"
+  import type { TableColumn } from "@carlosreyesdev/ui/table"
+
+  type SegmentedEl = HTMLElement & {
+    options: SegmentedOption[]
+    value: string
+  }
+
+  type TableEl = HTMLElement & {
+    columns: TableColumn[]
+    rows: Record<string, unknown>[]
+  }
+
+  type TagEl = HTMLElement & {
+    selected: boolean
+    variant: string
+  }
+
+  interface ProjectTableRow {
+    id: string
+    name: string
+    category: string
+    status: string
+    statusVariant: string
+    statusDot: boolean
+    rawStatus: string
+    role: string
+    year: string
+    detailHref: string
+  }
+
+  function initProjectsPage() {
+    const viewToggle = document.getElementById(
+      "projects-view-toggle",
+    ) as SegmentedEl | null
+    const cardsView = document.getElementById("projects-cards-view")
+    const tableView = document.getElementById("projects-table-view")
+    const tableEl = document.getElementById("projects-table") as TableEl | null
+    const rowsDataEl = document.getElementById("projects-table-rows")
+    const countEl = document.getElementById("projects-count")
+
+    if (!viewToggle || !cardsView || !tableView || !tableEl || !rowsDataEl) {
+      return
+    }
+
+    const allRows = JSON.parse(
+      rowsDataEl.textContent || "[]",
+    ) as ProjectTableRow[]
+
+    viewToggle.options = [
+      { value: "cards", label: "Cards" },
+      { value: "table", label: "Index table" },
+    ]
+
+    tableEl.columns = [
+      { key: "name", label: "Project", sortable: true },
+      { key: "category", label: "Category", sortable: true },
+      {
+        key: "status",
+        label: "Status",
+        sortable: true,
+        render: (_value, row) => {
+          const item = row as unknown as ProjectTableRow
+          const badge = document.createElement("cr-badge")
+          badge.setAttribute("variant", item.statusVariant)
+          badge.setAttribute("size", "sm")
+          if (item.statusDot) badge.setAttribute("dot", "")
+          badge.textContent = item.status
+          return badge
+        },
+      },
+      { key: "role", label: "Role", sortable: true },
+      { key: "year", label: "Timeline", align: "right", sortable: true },
+      {
+        key: "actions",
+        label: "Actions",
+        align: "right",
+        render: (_value, row) => {
+          const item = row as unknown as ProjectTableRow
+          const group = document.createElement("div")
+          group.style.display = "inline-flex"
+          group.style.alignItems = "center"
+          group.style.gap = "var(--cr-space-2, 0.5rem)"
+
+          const inspectBtn = document.createElement("cr-button")
+          inspectBtn.setAttribute("variant", "ghost")
+          inspectBtn.setAttribute("size", "sm")
+          inspectBtn.textContent = "Inspect"
+          inspectBtn.addEventListener("cr-click", () => {
+            document.dispatchEvent(
+              new CustomEvent("hub:inspect-project", {
+                detail: { id: item.id },
+              }),
+            )
+          })
+
+          const detailsBtn = document.createElement("cr-button")
+          detailsBtn.setAttribute("variant", "outline")
+          detailsBtn.setAttribute("size", "sm")
+          detailsBtn.setAttribute("href", item.detailHref)
+          detailsBtn.textContent = "Details"
+
+          group.append(inspectBtn, detailsBtn)
+          return group
+        },
+      },
+    ]
+
+    let activeStatus = "all"
+
+    const applyStatusFilter = (status: string) => {
+      activeStatus = status
+
+      const filteredRows = allRows.filter(
+        (r) => status === "all" || r.rawStatus === status,
+      )
+      tableEl.rows = filteredRows as unknown as Record<string, unknown>[]
+
+      cardsView
+        .querySelectorAll<HTMLElement>("[data-project-card]")
+        .forEach((card) => {
+          card.hidden = status !== "all" && card.dataset.status !== status
+        })
+
+      if (countEl) {
+        countEl.textContent = `Showing ${filteredRows.length} of ${allRows.length}`
+      }
+    }
+
+    applyStatusFilter("all")
+
+    if (!viewToggle.hasAttribute("data-bound")) {
+      viewToggle.setAttribute("data-bound", "true")
+      viewToggle.addEventListener("cr-change", (event: Event) => {
+        const mode = (event as CustomEvent<{ value: string }>).detail.value
+        cardsView.hidden = mode !== "cards"
+        tableView.hidden = mode !== "table"
+      })
+    }
+
+    const filterTags = Array.from(
+      document.querySelectorAll<TagEl>("[data-status-filter]"),
+    )
+
+    filterTags.forEach((tag) => {
+      if (tag.hasAttribute("data-bound")) return
+      tag.setAttribute("data-bound", "true")
+      tag.addEventListener("cr-select", () => {
+        const nextStatus = tag.dataset.statusFilter ?? "all"
+        if (nextStatus === activeStatus) {
+          tag.selected = true
+          return
+        }
+        filterTags.forEach((t) => {
+          const isMatch = t.dataset.statusFilter === nextStatus
+          t.selected = isMatch
+          t.variant = isMatch ? "mint" : "outline"
+        })
+        applyStatusFilter(nextStatus)
+      })
+    })
+  }
+
+  document.addEventListener("astro:page-load", initProjectsPage)
+</script>
+
+<style>
+  .filter-bar {
+    padding-block: var(--cr-space-1);
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--cr-space-6);
+  }
+
+  .projects-grid[hidden],
+  #projects-table-view[hidden] {
+    display: none;
+  }
+
+  [data-project-card][hidden] {
+    display: none;
+  }
+
+  .card-cover {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--cr-surface);
+    border-bottom: 1px solid var(--cr-border);
+  }
+
+  .cover-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+  }
+
+  .cover-monogram {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--cr-space-3);
+    background: var(--cr-bg);
+  }
+
+  .cover-monogram-tag {
+    font-family: var(--cr-font-mono);
+    font-size: var(--cr-text-xs);
+    color: var(--cr-text-muted);
+  }
+
+  .card-body {
+    padding: var(--cr-space-5);
+  }
+
+  .card-footer {
+    width: 100%;
+    padding: var(--cr-space-3) var(--cr-space-5);
+  }
+
+  @media (max-width: 780px) {
+    .projects-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

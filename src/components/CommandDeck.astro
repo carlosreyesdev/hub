@@ -1,0 +1,104 @@
+---
+import { withBase } from "@/lib/paths"
+
+const indexUrl = withBase("/search-index.json")
+---
+
+<div id="hub-command-deck" data-index-url={indexUrl} transition:persist="command-deck">
+  <cr-command
+    id="hub-command"
+    placeholder="Jump to a project, note, page, or action..."
+    empty-text="No matching pages, projects, or notes."
+  ></cr-command>
+</div>
+
+<script>
+  import "@carlosreyesdev/ui/command"
+  import type { CommandItem } from "@carlosreyesdev/ui/command"
+  import { toast } from "@carlosreyesdev/ui/toast"
+  import { navigate } from "astro:transitions/client"
+
+  interface SearchIndexEntry extends CommandItem {
+    action:
+      | { type: "route"; href: string }
+      | { type: "external"; href: string }
+      | { type: "theme" }
+      | { type: "copy-email"; value: string }
+  }
+
+  type CommandEl = HTMLElement & {
+    items: CommandItem[]
+    show: () => void
+    hide: () => void
+    toggle: () => void
+  }
+
+  const deck = document.getElementById("hub-command-deck")
+  const palette = document.getElementById("hub-command") as CommandEl | null
+
+  let entriesMap = new Map<string, SearchIndexEntry>()
+
+  function toggleTheme() {
+    const html = document.documentElement
+    const next = html.dataset.theme === "light" ? "dark" : "light"
+    html.dataset.theme = next
+    localStorage.setItem("cr-theme", next)
+    toast(`Switched to ${next} theme`, { variant: "info", duration: 2800 })
+  }
+
+  async function loadIndex() {
+    if (!deck || !palette) return
+    const url = deck.dataset.indexUrl
+    if (!url) return
+
+    try {
+      const response = await fetch(url)
+      if (!response.ok) return
+      const data = (await response.json()) as SearchIndexEntry[]
+      entriesMap = new Map(data.map((item) => [item.id, item]))
+      palette.items = data.map(({ action: _action, ...item }) => item)
+    } catch {
+      // Ignore network errors during offline local dev
+    }
+  }
+
+  if (deck && palette && !deck.hasAttribute("data-initialized")) {
+    deck.setAttribute("data-initialized", "true")
+    void loadIndex()
+
+    palette.addEventListener("cr-select", async (event: Event) => {
+      const { item } = (event as CustomEvent<{ item: CommandItem }>).detail
+      const entry = entriesMap.get(item.id)
+      if (!entry) return
+
+      switch (entry.action.type) {
+        case "route":
+          await navigate(entry.action.href)
+          break
+        case "external":
+          window.open(entry.action.href, "_blank", "noopener,noreferrer")
+          break
+        case "theme":
+          toggleTheme()
+          break
+        case "copy-email":
+          try {
+            await navigator.clipboard.writeText(entry.action.value)
+            toast(`Copied ${entry.action.value}`, {
+              variant: "success",
+              duration: 2800,
+            })
+          } catch {
+            toast("Could not copy to clipboard", {
+              variant: "danger",
+              duration: 3200,
+            })
+          }
+          break
+      }
+    })
+
+    window.addEventListener("hub:open-command", () => palette.show())
+    window.addEventListener("hub:toggle-theme", () => toggleTheme())
+  }
+</script>

@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
   pages: write
   id-token: write
 
@@ -21,11 +22,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      - name: Configure GitHub Packages registry
+        run: |
+          printf "@carlosreyesdev:registry=https://npm.pkg.github.com\n//npm.pkg.github.com/:_authToken=%s\n" "${GITHUB_TOKEN}" > .npmrc
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Install, build, and upload site
         uses: withastro/action@v6
-        env:
-          # Pass GitHub Packages token if @carlosreyesdev/ui requires auth in CI
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   deploy:
     needs: build

@@ -1,0 +1,242 @@
+---
+import { Image } from "astro:assets"
+import { render } from "astro:content"
+import StreamItem from "@/components/StreamItem.astro"
+import BaseLayout from "@/layouts/BaseLayout.astro"
+import {
+  formatProjectYear,
+  getAllProjects,
+  getChronologicalMicroblog,
+  hasMdxBody,
+  projectStatusBadge,
+} from "@/lib/content"
+import { withBase } from "@/lib/paths"
+
+export async function getStaticPaths() {
+  const projects = await getAllProjects()
+  return projects.map((project) => ({
+    params: { id: project.id },
+    props: { project },
+  }))
+}
+
+const { project } = Astro.props
+const { Content } = await render(project)
+const hasStory = hasMdxBody(project.body)
+const status = projectStatusBadge(project.data.status)
+
+const relatedLogs = (await getChronologicalMicroblog()).filter(
+  (entry) => entry.data.project?.id === project.id,
+)
+---
+
+<BaseLayout
+  title={`${project.data.name} — Projects — Carlos Reyes`}
+  description={project.data.summary}
+>
+  <article class="hub-container page-shell stack-xl">
+    <header class="page-header stack-md">
+      <cr-breadcrumb label="Project navigation">
+        <cr-breadcrumb-item href={withBase("/")}>Home</cr-breadcrumb-item>
+        <cr-breadcrumb-item href={withBase("/projects/")}>
+          Projects
+        </cr-breadcrumb-item>
+        <cr-breadcrumb-item current>{project.data.name}</cr-breadcrumb-item>
+      </cr-breadcrumb>
+
+      <div class="between">
+        <div class="stack-sm">
+          <div class="cluster">
+            <cr-heading level="1" size="3xl">{project.data.name}</cr-heading>
+            <cr-badge
+              variant={status.variant}
+              size="md"
+              dot={status.dot ? true : undefined}
+            >
+              {status.label}
+            </cr-badge>
+          </div>
+          <cr-text tone="secondary" size="lg" measure="base">
+            {project.data.summary}
+          </cr-text>
+        </div>
+
+        <div class="cluster">
+          {
+            project.data.url && (
+              <cr-button
+                variant="primary"
+                size="sm"
+                href={project.data.url}
+                target="_blank"
+              >
+                Visit live
+              </cr-button>
+            )
+          }
+          {
+            project.data.repoUrl && (
+              <cr-button
+                variant="outline"
+                size="sm"
+                href={project.data.repoUrl}
+                target="_blank"
+              >
+                Source code
+              </cr-button>
+            )
+          }
+        </div>
+      </div>
+
+      <dl class="facts-strip">
+        <div class="fact-cell">
+          <dt>Role</dt>
+          <dd>{project.data.role ?? "Engineer"}</dd>
+        </div>
+        <div class="fact-cell">
+          <dt>Category</dt>
+          <dd>{project.data.category}</dd>
+        </div>
+        <div class="fact-cell">
+          <dt>Timeline</dt>
+          <dd>{formatProjectYear(project)}</dd>
+        </div>
+        <div class="fact-cell">
+          <dt>Type</dt>
+          <dd>{project.data.kind}</dd>
+        </div>
+      </dl>
+
+      {
+        project.data.stack.length > 0 && (
+          <div class="cluster">
+            {project.data.stack.map((tech) => (
+              <cr-tag variant="outline" size="sm">
+                {tech}
+              </cr-tag>
+            ))}
+          </div>
+        )
+      }
+    </header>
+
+    {
+      project.data.cover && (
+        <figure class="cover-frame">
+          <Image
+            src={project.data.cover}
+            alt={`${project.data.name} screenshot`}
+            width={1120}
+            class="cover-image"
+          />
+        </figure>
+      )
+    }
+
+    <section class="story-section" aria-label="Project notes">
+      {
+        hasStory ? (
+          <div class="hub-prose">
+            <Content />
+          </div>
+        ) : (
+          <cr-empty-state
+            compact
+            heading="Case study in progress"
+            description="Metadata, stack, and live links are available above. The full engineering write-up for this project is being drafted."
+          >
+            <cr-button
+              slot="actions"
+              variant="outline"
+              size="sm"
+              href={withBase("/projects/")}
+            >
+              Back to projects
+            </cr-button>
+          </cr-empty-state>
+        )
+      }
+    </section>
+
+    {
+      relatedLogs.length > 0 && (
+        <section class="related-logs stack-md" aria-labelledby="logs-heading">
+          <cr-heading id="logs-heading" level="2" size="lg">
+            Related build logs
+          </cr-heading>
+          <div>
+            {relatedLogs.map((entry) => (
+              <StreamItem entry={entry} compact />
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </article>
+</BaseLayout>
+
+<script>
+  import "@carlosreyesdev/ui/breadcrumb"
+  import "@carlosreyesdev/ui/heading"
+  import "@carlosreyesdev/ui/text"
+  import "@carlosreyesdev/ui/badge"
+  import "@carlosreyesdev/ui/tag"
+  import "@carlosreyesdev/ui/button"
+  import "@carlosreyesdev/ui/empty-state"
+</script>
+
+<style>
+  .facts-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--cr-border);
+    border: 1px solid var(--cr-border);
+    margin: 0;
+  }
+
+  .fact-cell {
+    background: var(--cr-surface);
+    padding: var(--cr-space-3) var(--cr-space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--cr-space-1);
+  }
+
+  .fact-cell dt {
+    font-family: var(--cr-font-mono);
+    font-size: var(--cr-text-xs);
+    color: var(--cr-text-muted);
+  }
+
+  .fact-cell dd {
+    margin: 0;
+    font-size: var(--cr-text-sm);
+    color: var(--cr-text);
+  }
+
+  .cover-frame {
+    margin: 0;
+    border: 1px solid var(--cr-border);
+    background: var(--cr-surface);
+    overflow: hidden;
+  }
+
+  .cover-image {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .related-logs {
+    padding-top: var(--cr-space-6);
+    border-top: 1px solid var(--cr-border);
+  }
+
+  @media (max-width: 720px) {
+    .facts-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

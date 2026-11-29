@@ -12,10 +12,11 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Environment variables
+# Environment variables & local auth
 .env
 .env.*
 !.env.example
+.npmrc
 
 # OS / Editor
 .DS_Store

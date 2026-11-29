@@ -1,0 +1,69 @@
+---
+import { PROFILE, PROFILE_LINKS } from "@/constants/profile"
+import { withBase } from "@/lib/paths"
+
+const year = new Date().getUTCFullYear()
+---
+
+<footer class="site-footer">
+  <div class="hub-container footer-inner">
+    <div class="footer-meta">
+      <cr-text as="span" size="xs" tone="muted" mono>
+        © {year} {PROFILE.name}
+      </cr-text>
+      <cr-text as="span" size="xs" tone="muted" mono>
+        Built with Astro 7 &amp; @carlosreyesdev/ui
+      </cr-text>
+    </div>
+
+    <div class="footer-links">
+      <cr-link href={withBase("/rss.xml")} variant="muted" underline="hover">
+        RSS
+      </cr-link>
+      {
+        PROFILE_LINKS.filter((l) => l.kind === "social" || l.kind === "site").map(
+          (link) => (
+            <cr-link href={link.href} variant="muted" underline="hover" external>
+              {link.name}
+            </cr-link>
+          ),
+        )
+      }
+    </div>
+  </div>
+</footer>
+
+<script>
+  import "@carlosreyesdev/ui/text"
+  import "@carlosreyesdev/ui/link"
+</script>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--cr-border);
+    padding-block: var(--cr-space-6);
+    margin-top: var(--cr-space-12);
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cr-space-4);
+  }
+
+  .footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cr-space-4);
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cr-space-4);
+    font-family: var(--cr-font-mono);
+    font-size: var(--cr-text-xs);
+  }
+</style>

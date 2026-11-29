@@ -1,0 +1,220 @@
+/*
+ * Host layout & editorial primitives for Carlos Reyes Hub.
+ * Strictly built on @carlosreyesdev/ui semantic tokens (--cr-*).
+ */
+
+:root {
+  --cr-font-sans: var(--font-roboto), "Roboto", system-ui, -apple-system, sans-serif;
+  --cr-font-mono: var(--font-roboto-mono), "Roboto Mono", ui-monospace, SFMono-Regular, monospace;
+  --cr-font-display: var(--cr-font-mono);
+  --cr-font-label: var(--cr-font-mono);
+
+  --hub-max-width: 1120px;
+  --hub-header-height: 3.75rem;
+}
+
+html {
+  scroll-behavior: smooth;
+  scrollbar-gutter: stable;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+a {
+  color: inherit;
+}
+
+/* Container & structural spacing */
+.hub-container {
+  width: 100%;
+  max-width: var(--hub-max-width);
+  margin-inline: auto;
+  padding-inline: var(--cr-space-6);
+}
+
+@media (max-width: 640px) {
+  .hub-container {
+    padding-inline: var(--cr-space-4);
+  }
+}
+
+/* Composition utilities */
+.stack-xs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cr-space-1);
+}
+
+.stack-sm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cr-space-2);
+}
+
+.stack-md {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cr-space-4);
+}
+
+.stack-lg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cr-space-6);
+}
+
+.stack-xl {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cr-space-8);
+}
+
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cr-space-2);
+}
+
+.cluster-md {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cr-space-3);
+}
+
+.between {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--cr-space-3);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Architectural prose for rendered Markdown / MDX */
+.hub-prose {
+  max-width: var(--cr-measure-base);
+  color: var(--cr-text-secondary);
+  font-size: var(--cr-text-base);
+  line-height: var(--cr-leading-relaxed);
+}
+
+.hub-prose > * + * {
+  margin-top: var(--cr-space-4);
+}
+
+.hub-prose h2,
+.hub-prose h3,
+.hub-prose h4 {
+  color: var(--cr-text);
+  margin-top: var(--cr-space-8);
+  margin-bottom: var(--cr-space-2);
+}
+
+.hub-prose h2 {
+  font-size: var(--cr-text-xl);
+}
+
+.hub-prose h3 {
+  font-size: var(--cr-text-lg);
+}
+
+.hub-prose p {
+  margin: 0;
+}
+
+.hub-prose a {
+  color: var(--cr-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.hub-prose a:hover {
+  color: var(--cr-accent-hover);
+}
+
+.hub-prose ul,
+.hub-prose ol {
+  margin: 0;
+  padding-left: var(--cr-space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--cr-space-2);
+}
+
+.hub-prose blockquote {
+  margin: 0;
+  padding-left: var(--cr-space-4);
+  border-left: 2px solid var(--cr-accent);
+  color: var(--cr-text-muted);
+}
+
+.hub-prose code:not(pre code) {
+  font-family: var(--cr-font-mono);
+  font-size: 0.875em;
+  padding: 0.1em 0.35em;
+  background: var(--cr-surface);
+  border: 1px solid var(--cr-border);
+  color: var(--cr-accent-text);
+}
+
+.hub-prose pre {
+  margin: 0;
+  padding: var(--cr-space-4);
+  background: var(--cr-surface);
+  border: 1px solid var(--cr-border);
+  overflow-x: auto;
+  font-family: var(--cr-font-mono);
+  font-size: var(--cr-text-sm);
+  line-height: var(--cr-leading-normal);
+}
+
+.hub-prose hr {
+  border: 0;
+  border-top: 1px solid var(--cr-border);
+  margin-block: var(--cr-space-6);
+}
+
+/* Smooth page rhythm */
+.page-shell {
+  padding-block: var(--cr-space-10) var(--cr-space-12);
+}
+
+@media (max-width: 640px) {
+  .page-shell {
+    padding-block: var(--cr-space-6) var(--cr-space-10);
+  }
+}
+
+.page-header {
+  padding-bottom: var(--cr-space-6);
+  border-bottom: 1px solid var(--cr-border);
+}
+
+/* Prevent visual jank on custom elements before registration */
+cr-command:not(:defined),
+cr-drawer:not(:defined),
+cr-toast:not(:defined),
+cr-toaster:not(:defined) {
+  display: none;
+}

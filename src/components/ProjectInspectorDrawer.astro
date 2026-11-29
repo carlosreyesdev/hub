@@ -1,0 +1,259 @@
+---
+import {
+  formatProjectYear,
+  projectStatusBadge,
+  type ProjectEntry,
+} from "@/lib/content"
+import { withBase } from "@/lib/paths"
+
+interface Props {
+  projects: ProjectEntry[]
+}
+
+const { projects } = Astro.props
+
+const serializedProjects = projects.map((project) => {
+  const status = projectStatusBadge(project.data.status)
+  return {
+    id: project.id,
+    name: project.data.name,
+    category: project.data.category,
+    kind: project.data.kind,
+    summary: project.data.summary,
+    statusLabel: status.label,
+    statusVariant: status.variant,
+    statusDot: status.dot,
+    role: project.data.role ?? "Engineer",
+    year: formatProjectYear(project),
+    stack: project.data.stack,
+    url: project.data.url ?? null,
+    repoUrl: project.data.repoUrl ?? null,
+    detailHref: withBase(`/projects/${project.id}/`),
+  }
+})
+---
+
+<cr-drawer id="project-inspector-drawer" heading="Project" placement="right">
+  <div id="project-inspector-body" class="stack-lg"></div>
+  <div slot="footer" id="project-inspector-footer" class="inspector-footer"></div>
+</cr-drawer>
+
+<script
+  id="hub-projects-data"
+  type="application/json"
+  is:inline
+  set:html={JSON.stringify(serializedProjects)}
+></script>
+
+<script>
+  import "@carlosreyesdev/ui/drawer"
+  import "@carlosreyesdev/ui/badge"
+  import "@carlosreyesdev/ui/tag"
+  import "@carlosreyesdev/ui/button"
+  import "@carlosreyesdev/ui/text"
+  import "@carlosreyesdev/ui/divider"
+
+  interface InspectorProject {
+    id: string
+    name: string
+    category: string
+    kind: string
+    summary: string
+    statusLabel: string
+    statusVariant: string
+    statusDot: boolean
+    role: string
+    year: string
+    stack: string[]
+    url: string | null
+    repoUrl: string | null
+    detailHref: string
+  }
+
+  type DrawerEl = HTMLElement & {
+    heading: string
+    show: () => void
+    hide: () => void
+  }
+
+  function initInspector() {
+    const dataEl = document.getElementById("hub-projects-data")
+    const drawer = document.getElementById(
+      "project-inspector-drawer",
+    ) as DrawerEl | null
+    const body = document.getElementById("project-inspector-body")
+    const footer = document.getElementById("project-inspector-footer")
+
+    if (!dataEl || !drawer || !body || !footer) return
+
+    const projects = JSON.parse(dataEl.textContent || "[]") as InspectorProject[]
+    const projectMap = new Map(projects.map((p) => [p.id, p]))
+
+    const renderProject = (id: string) => {
+      const p = projectMap.get(id)
+      if (!p) return
+
+      drawer.heading = p.name
+      body.replaceChildren()
+      footer.replaceChildren()
+
+      // Status & category strip
+      const metaRow = document.createElement("div")
+      metaRow.className = "cluster"
+
+      const statusBadge = document.createElement("cr-badge")
+      statusBadge.setAttribute("variant", p.statusVariant)
+      statusBadge.setAttribute("size", "sm")
+      if (p.statusDot) statusBadge.setAttribute("dot", "")
+      statusBadge.textContent = p.statusLabel
+      metaRow.appendChild(statusBadge)
+
+      const categoryBadge = document.createElement("cr-badge")
+      categoryBadge.setAttribute("variant", "outline")
+      categoryBadge.setAttribute("size", "sm")
+      categoryBadge.textContent = p.category
+      metaRow.appendChild(categoryBadge)
+
+      body.appendChild(metaRow)
+
+      // Summary
+      const summary = document.createElement("cr-text")
+      summary.setAttribute("tone", "secondary")
+      summary.textContent = p.summary
+      body.appendChild(summary)
+
+      // Facts grid
+      const dl = document.createElement("dl")
+      dl.className = "inspector-facts"
+      const facts: Array<[string, string]> = [
+        ["Role", p.role],
+        ["Timeline", p.year],
+        ["Type", p.kind],
+      ]
+      for (const [label, value] of facts) {
+        const row = document.createElement("div")
+        row.className = "inspector-fact-row"
+        const dt = document.createElement("dt")
+        dt.textContent = label
+        const dd = document.createElement("dd")
+        dd.textContent = value
+        row.append(dt, dd)
+        dl.appendChild(row)
+      }
+      body.appendChild(dl)
+
+      // Stack
+      if (p.stack.length > 0) {
+        const stackWrap = document.createElement("div")
+        stackWrap.className = "stack-sm"
+
+        const stackLabel = document.createElement("cr-text")
+        stackLabel.setAttribute("size", "xs")
+        stackLabel.setAttribute("tone", "muted")
+        stackLabel.setAttribute("mono", "")
+        stackLabel.textContent = "Stack"
+        stackWrap.appendChild(stackLabel)
+
+        const tags = document.createElement("div")
+        tags.className = "cluster"
+        for (const tech of p.stack) {
+          const tag = document.createElement("cr-tag")
+          tag.setAttribute("size", "sm")
+          tag.setAttribute("variant", "outline")
+          tag.textContent = tech
+          tags.appendChild(tag)
+        }
+        stackWrap.appendChild(tags)
+        body.appendChild(stackWrap)
+      }
+
+      // Footer actions
+      if (p.url) {
+        const liveBtn = document.createElement("cr-button")
+        liveBtn.setAttribute("variant", "outline")
+        liveBtn.setAttribute("size", "sm")
+        liveBtn.setAttribute("href", p.url)
+        liveBtn.setAttribute("target", "_blank")
+        liveBtn.textContent = "Visit live"
+        footer.appendChild(liveBtn)
+      }
+
+      if (p.repoUrl) {
+        const repoBtn = document.createElement("cr-button")
+        repoBtn.setAttribute("variant", "ghost")
+        repoBtn.setAttribute("size", "sm")
+        repoBtn.setAttribute("href", p.repoUrl)
+        repoBtn.setAttribute("target", "_blank")
+        repoBtn.textContent = "Source"
+        footer.appendChild(repoBtn)
+      }
+
+      const detailBtn = document.createElement("cr-button")
+      detailBtn.setAttribute("variant", "primary")
+      detailBtn.setAttribute("size", "sm")
+      detailBtn.setAttribute("href", p.detailHref)
+      detailBtn.textContent = "Open details"
+      footer.appendChild(detailBtn)
+
+      drawer.show()
+    }
+
+    if (!drawer.hasAttribute("data-bound")) {
+      drawer.setAttribute("data-bound", "true")
+      document.addEventListener("hub:inspect-project", (event: Event) => {
+        const id = (event as CustomEvent<{ id: string }>).detail?.id
+        if (id) renderProject(id)
+      })
+    }
+
+    document
+      .querySelectorAll<HTMLElement>("[data-inspect-project]")
+      .forEach((trigger) => {
+        if (trigger.hasAttribute("data-bound")) return
+        trigger.setAttribute("data-bound", "true")
+        const id = trigger.dataset.inspectProject
+        if (!id) return
+        const eventName = trigger.tagName.startsWith("CR-") ? "cr-click" : "click"
+        trigger.addEventListener(eventName, () => renderProject(id))
+      })
+  }
+
+  document.addEventListener("astro:page-load", initInspector)
+</script>
+
+<style is:global>
+  .inspector-facts {
+    margin: 0;
+    border-top: 1px solid var(--cr-border);
+  }
+
+  .inspector-fact-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--cr-space-4);
+    padding-block: var(--cr-space-3);
+    border-bottom: 1px solid var(--cr-border);
+    font-size: var(--cr-text-sm);
+  }
+
+  .inspector-fact-row dt {
+    font-family: var(--cr-font-mono);
+    color: var(--cr-text-muted);
+    font-size: var(--cr-text-xs);
+  }
+
+  .inspector-fact-row dd {
+    margin: 0;
+    color: var(--cr-text);
+    text-align: right;
+  }
+
+  .inspector-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--cr-space-2);
+    width: 100%;
+  }
+</style>
