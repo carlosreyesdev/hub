@@ -5,8 +5,9 @@ import BaseLayout from "@/layouts/BaseLayout.astro"
 import {
   formatShortDate,
   getChronologicalMicroblog,
+  getMicroblogDescription,
+  getMicroblogTitle,
   microblogKindBadge,
-  stripMarkdownSummary,
 } from "@/lib/content"
 import { withBase } from "@/lib/paths"
 import { buildMicroblogPostSchema, resolveSiteUrl } from "@/lib/seo"
@@ -26,12 +27,8 @@ export async function getStaticPaths() {
 const { entry, prevEntry, nextEntry } = Astro.props
 const { Content } = await render(entry)
 const kindBadge = microblogKindBadge(entry.data.kind)
-const pageTitle =
-  entry.data.title ?? `${kindBadge.label} — ${formatShortDate(entry.data.publishedAt)}`
-const metaDescription =
-  stripMarkdownSummary(entry.body, 160) ||
-  entry.data.linkTitle ||
-  `${kindBadge.label} by ${PROFILE.name} — ${pageTitle}`
+const pageTitle = getMicroblogTitle(entry)
+const metaDescription = getMicroblogDescription(entry, 160)
 const ogImagePath = `/og/microblog/${entry.id}.png`
 const permalink = new URL(Astro.url.pathname, resolveSiteUrl(Astro.site)).href
 const jsonLd = buildMicroblogPostSchema(
@@ -90,7 +87,7 @@ const jsonLd = buildMicroblogPostSchema(
         </div>
 
         <cr-copy-button
-          id="copy-entry-permalink"
+          data-copy-toast="Entry link copied"
           value={permalink}
           label="Copy link"
           copied-label="Copied"
@@ -148,7 +145,7 @@ const jsonLd = buildMicroblogPostSchema(
             >
               <span class="pager-label">Older</span>
               <span class="pager-title">
-                {prevEntry.data.title ?? prevEntry.id}
+                {getMicroblogTitle(prevEntry)}
               </span>
             </a>
           )
@@ -163,7 +160,7 @@ const jsonLd = buildMicroblogPostSchema(
             >
               <span class="pager-label">Newer</span>
               <span class="pager-title">
-                {nextEntry.data.title ?? nextEntry.id}
+                {getMicroblogTitle(nextEntry)}
               </span>
             </a>
           )
@@ -181,19 +178,6 @@ const jsonLd = buildMicroblogPostSchema(
   import "@carlosreyesdev/ui/tag"
   import "@carlosreyesdev/ui/link"
   import "@carlosreyesdev/ui/copy-button"
-  import { toast } from "@carlosreyesdev/ui/toast"
-
-  function initEntryPage() {
-    const copyBtn = document.getElementById("copy-entry-permalink")
-    if (copyBtn && !copyBtn.hasAttribute("data-bound")) {
-      copyBtn.setAttribute("data-bound", "true")
-      copyBtn.addEventListener("cr-copy", () => {
-        toast("Entry link copied", { variant: "success", duration: 2800 })
-      })
-    }
-  }
-
-  document.addEventListener("astro:page-load", initEntryPage)
 </script>
 
 <style>

@@ -27,7 +27,7 @@ import { withBase } from "@/lib/paths"
       <cr-button variant="outline" size="sm" href={withBase("/projects/")}>
         Explore projects
       </cr-button>
-      <cr-button variant="ghost" size="sm" data-open-command-404>
+      <cr-button variant="ghost" size="sm" data-open-command>
         Command deck (⌘K)
       </cr-button>
     </div>
@@ -38,18 +38,6 @@ import { withBase } from "@/lib/paths"
   import "@carlosreyesdev/ui/heading"
   import "@carlosreyesdev/ui/text"
   import "@carlosreyesdev/ui/button"
-
-  function initNotFound() {
-    const cmdBtn = document.querySelector("[data-open-command-404]")
-    if (cmdBtn && !cmdBtn.hasAttribute("data-bound")) {
-      cmdBtn.setAttribute("data-bound", "true")
-      cmdBtn.addEventListener("cr-click", () => {
-        window.dispatchEvent(new CustomEvent("hub:open-command"))
-      })
-    }
-  }
-
-  document.addEventListener("astro:page-load", initNotFound)
 </script>
 
 <style>

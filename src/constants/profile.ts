@@ -67,3 +67,31 @@ export const PROFILE_LINKS: SocialLink[] = [
     kind: "contact",
   },
 ]
+
+export const PAGE_META = Object.freeze({
+  home: {
+    title: `${PROFILE.name} — ${PROFILE.role}`,
+    description: `${PROFILE.role}. ${PROFILE.tagline}`,
+    ogImage: "/og/home.png",
+    ogImageAlt: `${PROFILE.name} — ${PROFILE.role}`,
+  },
+  projects: {
+    title: `Projects — ${PROFILE.name}`,
+    description: `Products, client work, and open-source tools built by ${PROFILE.name}.`,
+    ogImage: "/og/projects.png",
+    ogImageAlt: `Projects built by ${PROFILE.name}`,
+  },
+  microblog: {
+    title: `Microblog — ${PROFILE.name}`,
+    description: "Short notes, code snippets, curated links, and build logs.",
+    ogImage: "/og/microblog.png",
+    ogImageAlt: `Microblog — ${PROFILE.name}`,
+  },
+  things: {
+    title: `Things — ${PROFILE.name}`,
+    description:
+      "What I am working on now, the tools I use, interactive lab experiments, and direct links.",
+    ogImage: "/og/things.png",
+    ogImageAlt: `Things — Now, Uses, Lab, and Links — ${PROFILE.name}`,
+  },
+})

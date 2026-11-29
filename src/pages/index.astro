@@ -3,7 +3,7 @@ import { getCollection } from "astro:content"
 import mePhoto from "@/assets/me.jpg"
 import ProjectInspectorDrawer from "@/components/ProjectInspectorDrawer.astro"
 import StreamItem from "@/components/StreamItem.astro"
-import { PROFILE, PROFILE_LINKS } from "@/constants/profile"
+import { PAGE_META, PROFILE, PROFILE_LINKS } from "@/constants/profile"
 import BaseLayout from "@/layouts/BaseLayout.astro"
 import {
   formatShortDate,
@@ -30,11 +30,11 @@ const jsonLd = [
 ---
 
 <BaseLayout
-  title={`${PROFILE.name} — ${PROFILE.role}`}
-  description={`${PROFILE.role}. ${PROFILE.tagline}`}
+  title={PAGE_META.home.title}
+  description={PAGE_META.home.description}
   ogType="profile"
-  ogImage="/og/home.png"
-  ogImageAlt={`${PROFILE.name} — ${PROFILE.role}`}
+  ogImage={PAGE_META.home.ogImage}
+  ogImageAlt={PAGE_META.home.ogImageAlt}
   jsonLd={jsonLd}
 >
   <div class="hub-container page-shell stack-xl">
@@ -62,7 +62,7 @@ const jsonLd = [
         <cr-button variant="primary" size="sm" href={withBase("/projects/")}>
           Explore projects
         </cr-button>
-        <cr-button variant="outline" size="sm" data-open-command-home>
+        <cr-button variant="outline" size="sm" data-open-command>
           Command deck (⌘K)
         </cr-button>
       </div>
@@ -268,7 +268,7 @@ const jsonLd = [
               {PROFILE.email}
             </cr-text>
             <cr-copy-button
-              id="home-copy-email"
+              data-copy-toast="Email copied to clipboard"
               value={PROFILE.email}
               label="Copy"
               copied-label="Copied"
@@ -305,25 +305,9 @@ const jsonLd = [
   import "@carlosreyesdev/ui/segmented-control"
   import "@carlosreyesdev/ui/empty-state"
   import type { CrSegmentedControl } from "@carlosreyesdev/ui/segmented-control"
-  import { toast } from "@carlosreyesdev/ui/toast"
+  import { MICROBLOG_KIND_OPTIONS } from "@/constants/microblog"
 
   function initHome() {
-    const cmdBtn = document.querySelector("[data-open-command-home]")
-    if (cmdBtn && !cmdBtn.hasAttribute("data-bound")) {
-      cmdBtn.setAttribute("data-bound", "true")
-      cmdBtn.addEventListener("cr-click", () => {
-        window.dispatchEvent(new CustomEvent("hub:open-command"))
-      })
-    }
-
-    const copyBtn = document.getElementById("home-copy-email")
-    if (copyBtn && !copyBtn.hasAttribute("data-bound")) {
-      copyBtn.setAttribute("data-bound", "true")
-      copyBtn.addEventListener("cr-copy", () => {
-        toast("Email copied to clipboard", { variant: "success", duration: 2800 })
-      })
-    }
-
     const filter = document.getElementById(
       "home-stream-filter",
     ) as CrSegmentedControl | null
@@ -333,13 +317,7 @@ const jsonLd = [
 
     if (!filter || !list || !empty) return
 
-    filter.options = [
-      { value: "all", label: "All" },
-      { value: "note", label: "Notes" },
-      { value: "snippet", label: "Snippets" },
-      { value: "link", label: "Links" },
-      { value: "log", label: "Logs" },
-    ]
+    filter.options = MICROBLOG_KIND_OPTIONS
 
     const applyFilter = (kind: string) => {
       const items = list.querySelectorAll<HTMLElement>("[data-stream-item]")
@@ -408,11 +386,6 @@ const jsonLd = [
     gap: var(--cr-space-3);
     padding-bottom: var(--cr-space-4);
     border-bottom: 1px solid var(--cr-border);
-  }
-
-  .segmented-scroll {
-    max-width: 100%;
-    overflow-x: auto;
   }
 
   .stream-empty-wrap {

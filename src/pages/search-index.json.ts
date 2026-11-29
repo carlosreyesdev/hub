@@ -1,20 +1,12 @@
 import type { APIRoute } from "astro"
 import { NAV_ITEMS, PROFILE, PROFILE_LINKS } from "@/constants/profile"
-import { getAllProjects, getChronologicalMicroblog } from "@/lib/content"
+import {
+  getAllProjects,
+  getChronologicalMicroblog,
+  getMicroblogTitle,
+} from "@/lib/content"
 import { withBase } from "@/lib/paths"
-
-export interface SearchIndexItem {
-  id: string
-  label: string
-  group: string
-  description?: string
-  shortcut?: string
-  action:
-    | { type: "route"; href: string }
-    | { type: "external"; href: string }
-    | { type: "theme" }
-    | { type: "copy-email"; value: string }
-}
+import type { SearchIndexItem } from "@/lib/types"
 
 export const GET: APIRoute = async () => {
   const [projects, entries] = await Promise.all([
@@ -40,7 +32,7 @@ export const GET: APIRoute = async () => {
     })),
     ...entries.map((entry) => ({
       id: `note-${entry.id}`,
-      label: entry.data.title ?? `${entry.data.kind} (${entry.id})`,
+      label: getMicroblogTitle(entry),
       group: "Microblog",
       description: entry.data.tags.map((t) => `#${t}`).join(" "),
       action: { type: "route" as const, href: withBase(`/microblog/${entry.id}/`) },

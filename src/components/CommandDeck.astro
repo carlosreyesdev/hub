@@ -17,19 +17,12 @@ const indexUrl = withBase("/search-index.json")
   import type { CommandItem, CrCommand } from "@carlosreyesdev/ui/command"
   import { toast } from "@carlosreyesdev/ui/toast"
   import { navigate } from "astro:transitions/client"
-
-  interface SearchIndexEntry extends CommandItem {
-    action:
-      | { type: "route"; href: string }
-      | { type: "external"; href: string }
-      | { type: "theme" }
-      | { type: "copy-email"; value: string }
-  }
+  import type { SearchIndexItem } from "@/lib/types"
 
   const deck = document.getElementById("hub-command-deck")
   const palette = document.getElementById("hub-command") as CrCommand | null
 
-  let entriesMap = new Map<string, SearchIndexEntry>()
+  let entriesMap = new Map<string, SearchIndexItem>()
 
   function toggleTheme() {
     const html = document.documentElement
@@ -37,6 +30,19 @@ const indexUrl = withBase("/search-index.json")
     html.dataset.theme = next
     localStorage.setItem("cr-theme", next)
     toast(`Switched to ${next} theme`, { variant: "info", duration: 2800 })
+  }
+
+  function bindCommandTriggers() {
+    document
+      .querySelectorAll<HTMLElement>("[data-open-command]")
+      .forEach((trigger) => {
+        if (trigger.hasAttribute("data-bound")) return
+        trigger.setAttribute("data-bound", "true")
+        const eventName = trigger.tagName.startsWith("CR-") ? "cr-click" : "click"
+        trigger.addEventListener(eventName, () => {
+          window.dispatchEvent(new CustomEvent("hub:open-command"))
+        })
+      })
   }
 
   async function loadIndex() {
@@ -47,7 +53,7 @@ const indexUrl = withBase("/search-index.json")
     try {
       const response = await fetch(url)
       if (!response.ok) return
-      const data = (await response.json()) as SearchIndexEntry[]
+      const data = (await response.json()) as SearchIndexItem[]
       entriesMap = new Map(data.map((item) => [item.id, item]))
       palette.items = data.map(({ action: _action, ...item }) => item)
     } catch {
@@ -93,5 +99,6 @@ const indexUrl = withBase("/search-index.json")
 
     window.addEventListener("hub:open-command", () => palette.show())
     window.addEventListener("hub:toggle-theme", () => toggleTheme())
+    document.addEventListener("astro:page-load", bindCommandTriggers)
   }
 </script>

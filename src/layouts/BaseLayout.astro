@@ -7,7 +7,7 @@ import "@/styles/hub.css"
 import CommandDeck from "@/components/CommandDeck.astro"
 import SiteFooter from "@/components/SiteFooter.astro"
 import SiteHeader from "@/components/SiteHeader.astro"
-import { PROFILE } from "@/constants/profile"
+import { PAGE_META, PROFILE } from "@/constants/profile"
 import { withBase } from "@/lib/paths"
 import {
   type ArticleMeta,
@@ -28,9 +28,9 @@ interface Props {
 }
 
 const {
-  title = `${PROFILE.name} — ${PROFILE.role}`,
-  description = `${PROFILE.role}. ${PROFILE.tagline}`,
-  ogImage = "/og/home.png",
+  title = PAGE_META.home.title,
+  description = PAGE_META.home.description,
+  ogImage = PAGE_META.home.ogImage,
   ogImageAlt = title,
   ogType = "website",
   article,
@@ -173,6 +173,24 @@ const serializedJsonLd = jsonLd ? serializeJsonLd(jsonLd) : null
 
     <script>
       import "@carlosreyesdev/ui/toast"
+      import { toast } from "@carlosreyesdev/ui/toast"
+
+      function initCopyToasts() {
+        document
+          .querySelectorAll<HTMLElement>("[data-copy-toast]")
+          .forEach((btn) => {
+            if (btn.hasAttribute("data-bound")) return
+            btn.setAttribute("data-bound", "true")
+            btn.addEventListener("cr-copy", () => {
+              toast(btn.dataset.copyToast || "Copied", {
+                variant: "success",
+                duration: 2800,
+              })
+            })
+          })
+      }
+
+      document.addEventListener("astro:page-load", initCopyToasts)
     </script>
   </body>
 </html>

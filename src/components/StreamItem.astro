@@ -57,7 +57,7 @@ const detailHref = withBase(`/microblog/${entry.id}/`)
   <div class="stack-sm">
     {
       entry.data.title && (
-        <a href={detailHref} class="stream-title-link">
+        <a href={detailHref} class="title-link">
           <cr-heading level="3" size="md">{entry.data.title}</cr-heading>
         </a>
       )
@@ -131,10 +131,6 @@ const detailHref = withBase(`/microblog/${entry.id}/`)
     border-bottom: 1px solid var(--cr-border);
   }
 
-  .stream-item[hidden] {
-    display: none;
-  }
-
   .stream-meta {
     display: flex;
     flex-wrap: wrap;
@@ -152,17 +148,6 @@ const detailHref = withBase(`/microblog/${entry.id}/`)
   .project-ref {
     font-family: var(--cr-font-mono);
     font-size: var(--cr-text-xs);
-  }
-
-  .stream-title-link {
-    text-decoration: none;
-    display: inline-block;
-  }
-
-  .stream-title-link:hover {
-    text-decoration: underline;
-    text-decoration-color: var(--cr-accent);
-    text-underline-offset: 4px;
   }
 
   .link-callout {

@@ -1,4 +1,6 @@
 import { getCollection, type CollectionEntry } from "astro:content"
+import { withBase } from "@/lib/paths"
+import type { SerializedProject } from "@/lib/types"
 
 export type ProjectEntry = CollectionEntry<"projects">
 export type MicroblogEntry = CollectionEntry<"microblog">
@@ -57,6 +59,31 @@ export function formatProjectYear(project: ProjectEntry): string {
   if (start && project.data.status === "live") return `${start}–now`
   if (start) return String(start)
   return "—"
+}
+
+export function projectRole(project: ProjectEntry): string {
+  return project.data.role ?? "Engineer"
+}
+
+export function serializeProject(project: ProjectEntry): SerializedProject {
+  const status = projectStatusBadge(project.data.status)
+  return {
+    id: project.id,
+    name: project.data.name,
+    category: project.data.category,
+    kind: project.data.kind,
+    summary: project.data.summary,
+    rawStatus: project.data.status,
+    statusLabel: status.label,
+    statusVariant: status.variant,
+    statusDot: status.dot,
+    role: projectRole(project),
+    year: formatProjectYear(project),
+    stack: project.data.stack,
+    url: project.data.url ?? null,
+    repoUrl: project.data.repoUrl ?? null,
+    detailHref: withBase(`/projects/${project.id}/`),
+  }
 }
 
 export function projectStatusBadge(
@@ -118,4 +145,22 @@ export function stripMarkdownSummary(body: string | undefined, max = 180): strin
     .trim()
   if (plain.length <= max) return plain
   return `${plain.slice(0, max - 1).trimEnd()}…`
+}
+
+export function getMicroblogTitle(entry: MicroblogEntry): string {
+  if (entry.data.title) return entry.data.title
+  const kindBadge = microblogKindBadge(entry.data.kind)
+  return `${kindBadge.label} — ${formatShortDate(entry.data.publishedAt)}`
+}
+
+export function getMicroblogDescription(
+  entry: MicroblogEntry,
+  max = 160,
+): string {
+  const kindBadge = microblogKindBadge(entry.data.kind)
+  return (
+    stripMarkdownSummary(entry.body, max) ||
+    entry.data.linkTitle ||
+    `${kindBadge.label} published on ${formatShortDate(entry.data.publishedAt)}`
+  )
 }

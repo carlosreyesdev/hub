@@ -2,12 +2,14 @@
 import { Image } from "astro:assets"
 import { render } from "astro:content"
 import StreamItem from "@/components/StreamItem.astro"
+import { PROFILE } from "@/constants/profile"
 import BaseLayout from "@/layouts/BaseLayout.astro"
 import {
   formatProjectYear,
   getAllProjects,
   getChronologicalMicroblog,
   hasMdxBody,
+  projectRole,
   projectStatusBadge,
 } from "@/lib/content"
 import { withBase } from "@/lib/paths"
@@ -34,7 +36,7 @@ const relatedLogs = (await getChronologicalMicroblog()).filter(
 ---
 
 <BaseLayout
-  title={`${project.data.name} — ${project.data.category} — Carlos Reyes`}
+  title={`${project.data.name} — ${project.data.category} — ${PROFILE.name}`}
   description={project.data.summary}
   ogImage={ogImagePath}
   ogImageAlt={`${project.data.name} — ${project.data.summary}`}
@@ -98,7 +100,7 @@ const relatedLogs = (await getChronologicalMicroblog()).filter(
       <dl class="facts-strip">
         <div class="fact-cell">
           <dt>Role</dt>
-          <dd>{project.data.role ?? "Engineer"}</dd>
+          <dd>{projectRole(project)}</dd>
         </div>
         <div class="fact-cell">
           <dt>Category</dt>

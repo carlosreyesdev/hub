@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets"
 import ProjectInspectorDrawer from "@/components/ProjectInspectorDrawer.astro"
+import { PAGE_META } from "@/constants/profile"
 import BaseLayout from "@/layouts/BaseLayout.astro"
 import {
   formatProjectYear,
@@ -12,29 +13,13 @@ import { buildProjectsCollectionSchema } from "@/lib/seo"
 
 const projects = await getAllProjects()
 const jsonLd = buildProjectsCollectionSchema(Astro.site, projects)
-
-const tableRows = projects.map((project) => {
-  const status = projectStatusBadge(project.data.status)
-  return {
-    id: project.id,
-    name: project.data.name,
-    category: project.data.category,
-    status: status.label,
-    statusVariant: status.variant,
-    statusDot: status.dot,
-    rawStatus: project.data.status,
-    role: project.data.role ?? "Engineer",
-    year: formatProjectYear(project),
-    detailHref: withBase(`/projects/${project.id}/`),
-  }
-})
 ---
 
 <BaseLayout
-  title="Projects — Carlos Reyes"
-  description="Products, client work, and open-source tools built by Carlos Reyes."
-  ogImage="/og/projects.png"
-  ogImageAlt="Projects built by Carlos Reyes"
+  title={PAGE_META.projects.title}
+  description={PAGE_META.projects.description}
+  ogImage={PAGE_META.projects.ogImage}
+  ogImageAlt={PAGE_META.projects.ogImageAlt}
   jsonLd={jsonLd}
 >
   <div class="hub-container page-shell stack-lg">
@@ -119,7 +104,7 @@ const tableRows = projects.map((project) => {
 
                 <div class="card-body stack-md">
                   <div class="between">
-                    <a href={detailHref} class="card-title-link">
+                    <a href={detailHref} class="title-link">
                       <cr-heading level="2" size="lg">
                         {project.data.name}
                       </cr-heading>
@@ -167,7 +152,7 @@ const tableRows = projects.map((project) => {
                     <cr-button
                       variant="outline"
                       size="sm"
-                      href={withBase(`/projects/${project.id}/`)}
+                      href={detailHref}
                     >
                       Details
                     </cr-button>
@@ -197,13 +182,6 @@ const tableRows = projects.map((project) => {
     </section>
   </div>
 
-  <script
-    id="projects-table-rows"
-    type="application/json"
-    is:inline
-    set:html={JSON.stringify(tableRows)}
-  ></script>
-
   <ProjectInspectorDrawer projects={projects} />
 </BaseLayout>
 
@@ -221,19 +199,7 @@ const tableRows = projects.map((project) => {
   import type { CrSegmentedControl } from "@carlosreyesdev/ui/segmented-control"
   import type { CrTable } from "@carlosreyesdev/ui/table"
   import type { CrTag } from "@carlosreyesdev/ui/tag"
-
-  interface ProjectTableRow {
-    id: string
-    name: string
-    category: string
-    status: string
-    statusVariant: string
-    statusDot: boolean
-    rawStatus: string
-    role: string
-    year: string
-    detailHref: string
-  }
+  import type { SerializedProject } from "@/lib/types"
 
   function initProjectsPage() {
     const viewToggle = document.getElementById(
@@ -242,7 +208,7 @@ const tableRows = projects.map((project) => {
     const cardsView = document.getElementById("projects-cards-view")
     const tableView = document.getElementById("projects-table-view")
     const tableEl = document.getElementById("projects-table") as CrTable | null
-    const rowsDataEl = document.getElementById("projects-table-rows")
+    const rowsDataEl = document.getElementById("hub-projects-data")
     const countEl = document.getElementById("projects-count")
 
     if (!viewToggle || !cardsView || !tableView || !tableEl || !rowsDataEl) {
@@ -251,7 +217,7 @@ const tableRows = projects.map((project) => {
 
     const allRows = JSON.parse(
       rowsDataEl.textContent || "[]",
-    ) as ProjectTableRow[]
+    ) as SerializedProject[]
 
     viewToggle.options = [
       { value: "cards", label: "Cards" },
@@ -262,16 +228,16 @@ const tableRows = projects.map((project) => {
       { key: "name", label: "Project", sortable: true },
       { key: "category", label: "Category", sortable: true },
       {
-        key: "status",
+        key: "statusLabel",
         label: "Status",
         sortable: true,
         render: (_value, row) => {
-          const item = row as unknown as ProjectTableRow
+          const item = row as unknown as SerializedProject
           const badge = document.createElement("cr-badge")
           badge.setAttribute("variant", item.statusVariant)
           badge.setAttribute("size", "sm")
           if (item.statusDot) badge.setAttribute("dot", "")
-          badge.textContent = item.status
+          badge.textContent = item.statusLabel
           return badge
         },
       },
@@ -282,7 +248,7 @@ const tableRows = projects.map((project) => {
         label: "Actions",
         align: "right",
         render: (_value, row) => {
-          const item = row as unknown as ProjectTableRow
+          const item = row as unknown as SerializedProject
           const group = document.createElement("div")
           group.style.display = "inline-flex"
           group.style.alignItems = "center"
@@ -381,15 +347,6 @@ const tableRows = projects.map((project) => {
     gap: var(--cr-space-6);
   }
 
-  .projects-grid[hidden],
-  #projects-table-view[hidden] {
-    display: none;
-  }
-
-  [data-project-card][hidden] {
-    display: none;
-  }
-
   .card-cover {
     display: block;
     aspect-ratio: 16 / 9;
@@ -397,16 +354,6 @@ const tableRows = projects.map((project) => {
     background: var(--cr-surface);
     border-bottom: 1px solid var(--cr-border);
     text-decoration: none;
-  }
-
-  .card-title-link {
-    text-decoration: none;
-  }
-
-  .card-title-link:hover {
-    text-decoration: underline;
-    text-decoration-color: var(--cr-accent);
-    text-underline-offset: 4px;
   }
 
   .cover-img {

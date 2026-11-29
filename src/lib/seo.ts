@@ -1,4 +1,9 @@
-import { PROFILE, PROFILE_LINKS, SITE_URL_DEFAULT } from "@/constants/profile"
+import {
+  PAGE_META,
+  PROFILE,
+  PROFILE_LINKS,
+  SITE_URL_DEFAULT,
+} from "@/constants/profile"
 import type { MicroblogEntry, ProjectEntry } from "@/lib/content"
 import { withBase } from "@/lib/paths"
 
@@ -76,7 +81,7 @@ export function buildWebsiteSchema(
     "@id": websiteId(site),
     name: PROFILE.name,
     alternateName: `${PROFILE.name} Hub`,
-    description: `${PROFILE.role}. ${PROFILE.tagline}`,
+    description: PAGE_META.home.description,
     url: homeUrl,
     inLanguage: "en",
     author: { "@id": personId(site) },
@@ -107,8 +112,8 @@ export function buildProjectsCollectionSchema(
     buildPersonSchema(site),
     {
       "@type": "CollectionPage",
-      name: `Projects — ${PROFILE.name}`,
-      description: `Products, client work, and open-source tools built by ${PROFILE.name}.`,
+      name: PAGE_META.projects.title,
+      description: PAGE_META.projects.description,
       url: pageUrl,
       isPartOf: { "@id": websiteId(site) },
       author: { "@id": personId(site) },
@@ -188,8 +193,8 @@ export function buildMicroblogIndexSchema(
     buildPersonSchema(site),
     {
       "@type": "Blog",
-      name: `Microblog — ${PROFILE.name}`,
-      description: "Short notes, code snippets, curated links, and build logs.",
+      name: PAGE_META.microblog.title,
+      description: PAGE_META.microblog.description,
       url: pageUrl,
       inLanguage: "en",
       isPartOf: { "@id": websiteId(site) },
@@ -244,9 +249,8 @@ export function buildThingsSchema(
     buildPersonSchema(site),
     {
       "@type": "ProfilePage",
-      name: `Things — ${PROFILE.name}`,
-      description:
-        "What I am working on now, the tools I use, interactive lab experiments, and direct links.",
+      name: PAGE_META.things.title,
+      description: PAGE_META.things.description,
       url: pageUrl,
       inLanguage: "en",
       isPartOf: { "@id": websiteId(site) },

@@ -1,10 +1,5 @@
 ---
-import {
-  formatProjectYear,
-  projectStatusBadge,
-  type ProjectEntry,
-} from "@/lib/content"
-import { withBase } from "@/lib/paths"
+import { serializeProject, type ProjectEntry } from "@/lib/content"
 
 interface Props {
   projects: ProjectEntry[]
@@ -12,25 +7,7 @@ interface Props {
 
 const { projects } = Astro.props
 
-const serializedProjects = projects.map((project) => {
-  const status = projectStatusBadge(project.data.status)
-  return {
-    id: project.id,
-    name: project.data.name,
-    category: project.data.category,
-    kind: project.data.kind,
-    summary: project.data.summary,
-    statusLabel: status.label,
-    statusVariant: status.variant,
-    statusDot: status.dot,
-    role: project.data.role ?? "Engineer",
-    year: formatProjectYear(project),
-    stack: project.data.stack,
-    url: project.data.url ?? null,
-    repoUrl: project.data.repoUrl ?? null,
-    detailHref: withBase(`/projects/${project.id}/`),
-  }
-})
+const serializedProjects = projects.map(serializeProject)
 ---
 
 <cr-drawer id="project-inspector-drawer" heading="Project" placement="right">
@@ -53,23 +30,7 @@ const serializedProjects = projects.map((project) => {
   import "@carlosreyesdev/ui/button"
   import "@carlosreyesdev/ui/text"
   import "@carlosreyesdev/ui/divider"
-
-  interface InspectorProject {
-    id: string
-    name: string
-    category: string
-    kind: string
-    summary: string
-    statusLabel: string
-    statusVariant: string
-    statusDot: boolean
-    role: string
-    year: string
-    stack: string[]
-    url: string | null
-    repoUrl: string | null
-    detailHref: string
-  }
+  import type { SerializedProject } from "@/lib/types"
 
   function initInspector() {
     const dataEl = document.getElementById("hub-projects-data")
@@ -81,7 +42,7 @@ const serializedProjects = projects.map((project) => {
 
     if (!dataEl || !drawer || !body || !footer) return
 
-    const projects = JSON.parse(dataEl.textContent || "[]") as InspectorProject[]
+    const projects = JSON.parse(dataEl.textContent || "[]") as SerializedProject[]
     const projectMap = new Map(projects.map((p) => [p.id, p]))
 
     const renderProject = (id: string) => {

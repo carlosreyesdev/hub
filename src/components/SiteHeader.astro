@@ -172,14 +172,6 @@ function isActive(itemPath: string): boolean {
   import "@carlosreyesdev/ui/button"
 
   function initHeader() {
-    const commandBtn = document.querySelector("[data-open-command]")
-    if (commandBtn && !commandBtn.hasAttribute("data-bound")) {
-      commandBtn.setAttribute("data-bound", "true")
-      commandBtn.addEventListener("click", () => {
-        window.dispatchEvent(new CustomEvent("hub:open-command"))
-      })
-    }
-
     const themeBtn = document.querySelector("[data-theme-toggle]")
     if (themeBtn && !themeBtn.hasAttribute("data-bound")) {
       themeBtn.setAttribute("data-bound", "true")

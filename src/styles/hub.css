@@ -32,6 +32,10 @@ a {
   color: inherit;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 /* Container & structural spacing */
 .hub-container {
   width: 100%;
@@ -97,6 +101,22 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: var(--cr-space-3);
+}
+
+.segmented-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.title-link {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.title-link:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--cr-accent);
+  text-underline-offset: 4px;
 }
 
 .sr-only {

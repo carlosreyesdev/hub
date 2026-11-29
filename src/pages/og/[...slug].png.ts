@@ -1,14 +1,15 @@
 import { existsSync } from "node:fs"
 import path from "node:path"
 import type { APIRoute, GetStaticPaths } from "astro"
-import { PROFILE, SITE_URL_DEFAULT } from "@/constants/profile"
+import { PAGE_META, PROFILE, SITE_URL_DEFAULT } from "@/constants/profile"
 import {
   formatShortDate,
   getAllProjects,
   getChronologicalMicroblog,
+  getMicroblogDescription,
+  getMicroblogTitle,
   microblogKindBadge,
   projectStatusBadge,
-  stripMarkdownSummary,
 } from "@/lib/content"
 import { type OgCardInput, renderOgPng } from "@/lib/og"
 
@@ -50,7 +51,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
       card: {
         eyebrow: "hub",
         title: PROFILE.name,
-        description: `${PROFILE.role}. ${PROFILE.tagline}`,
+        description: PAGE_META.home.description,
         badge: { label: "Available", tone: "mint" },
         tags: ["Projects", "Microblog", "Now", "Uses", "Lab"],
         footerPath: host,
@@ -64,7 +65,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
       card: {
         eyebrow: "projects",
         title: "Projects",
-        description: `Products, client work, and open-source tools built by ${PROFILE.name}.`,
+        description: PAGE_META.projects.description,
         badge: { label: `${projects.length} indexed`, tone: "mint" },
         tags: Array.from(new Set(projects.map((p) => p.data.category))).slice(0, 5),
         footerPath: `${host}/projects/`,
@@ -75,8 +76,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
       card: {
         eyebrow: "microblog",
         title: "Microblog",
-        description:
-          "Short field notes, code snippets, curated links, and build-in-public logs.",
+        description: PAGE_META.microblog.description,
         badge: { label: "RSS available", tone: "violet" },
         tags: ["Notes", "Snippets", "Links", "Logs"],
         footerPath: `${host}/microblog/`,
@@ -87,8 +87,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
       card: {
         eyebrow: "things",
         title: "Things",
-        description:
-          "What I am working on now, the tools behind my workflow, lab experiments, and direct links.",
+        description: PAGE_META.things.description,
         tags: ["Now", "Uses", "Lab", "Links"],
         footerPath: `${host}/things/`,
       },
@@ -121,13 +120,8 @@ export const getStaticPaths: GetStaticPaths = async () => {
   const microblogCards: { slug: string; card: OgCardInput }[] = entries.map(
     (entry) => {
       const kindBadge = microblogKindBadge(entry.data.kind)
-      const title =
-        entry.data.title ??
-        `${kindBadge.label} — ${formatShortDate(entry.data.publishedAt)}`
-      const summary =
-        stripMarkdownSummary(entry.body, 190) ||
-        entry.data.linkTitle ||
-        `${kindBadge.label} published on ${formatShortDate(entry.data.publishedAt)}`
+      const title = getMicroblogTitle(entry)
+      const summary = getMicroblogDescription(entry, 190)
 
       return {
         slug: `microblog/${entry.id}`,

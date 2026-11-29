@@ -1,10 +1,10 @@
 ---
 import { getCollection, render } from "astro:content"
-import { PROFILE, PROFILE_LINKS } from "@/constants/profile"
+import { PAGE_META, PROFILE, PROFILE_LINKS } from "@/constants/profile"
 import BaseLayout from "@/layouts/BaseLayout.astro"
 import { formatShortDate } from "@/lib/content"
 import { withBase } from "@/lib/paths"
-import { buildThingsSchema, resolveSiteUrl } from "@/lib/seo"
+import { buildThingsSchema, toAbsoluteUrl } from "@/lib/seo"
 
 const [nowEntries, usesCategories, experiments] = await Promise.all([
   getCollection("now"),
@@ -15,7 +15,7 @@ const [nowEntries, usesCategories, experiments] = await Promise.all([
 const nowEntry = nowEntries[0]
 const renderedNow = nowEntry ? await render(nowEntry) : null
 const NowContent = renderedNow?.Content
-const rssFullUrl = new URL(withBase("/rss.xml"), resolveSiteUrl(Astro.site)).href
+const rssFullUrl = toAbsoluteUrl("/rss.xml", Astro.site)
 const jsonLd = buildThingsSchema(Astro.site)
 
 const sandboxSnippet = `<section data-theme="light">
@@ -27,10 +27,10 @@ const sandboxSnippet = `<section data-theme="light">
 ---
 
 <BaseLayout
-  title="Things — Carlos Reyes"
-  description="What I am working on now, the tools I use, interactive lab experiments, and direct links."
-  ogImage="/og/things.png"
-  ogImageAlt="Things — Now, Uses, Lab, and Links — Carlos Reyes"
+  title={PAGE_META.things.title}
+  description={PAGE_META.things.description}
+  ogImage={PAGE_META.things.ogImage}
+  ogImageAlt={PAGE_META.things.ogImageAlt}
   jsonLd={jsonLd}
 >
   <div class="hub-container page-shell stack-xl">
@@ -465,7 +465,10 @@ const sandboxSnippet = `<section data-theme="light">
         themeSwitch.addEventListener("cr-change", (event: Event) => {
           const mode = (event as CustomEvent<{ value: string }>).detail.value
           preview.dataset.theme = mode
-          codeSnippet.code = `<section data-theme="${mode}">\n  <cr-card variant="outlined">\n    <span slot="header">Scoped surface</span>\n    <cr-text tone="secondary">WCAG AA tokens adapt automatically.</cr-text>\n  </cr-card>\n</section>`
+          codeSnippet.code = codeSnippet.code.replace(
+            /data-theme="(?:light|dark)"/,
+            `data-theme="${mode}"`,
+          )
         })
       }
     }
@@ -480,19 +483,6 @@ const sandboxSnippet = `<section data-theme="light">
         })
       })
     }
-
-    document
-      .querySelectorAll<HTMLElement>("[data-copy-toast]")
-      .forEach((btn) => {
-        if (btn.hasAttribute("data-bound")) return
-        btn.setAttribute("data-bound", "true")
-        btn.addEventListener("cr-copy", () => {
-          toast(btn.dataset.copyToast || "Copied", {
-            variant: "success",
-            duration: 2800,
-          })
-        })
-      })
   }
 
   document.addEventListener("astro:page-load", initThingsPage)
