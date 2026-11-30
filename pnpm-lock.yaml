@@ -195,8 +195,8 @@ importers:
         specifier: ^3.7.6
         version: 3.7.6
       '@carlosreyesdev/ui':
-        specifier: ^1.4.0
-        version: 1.4.0
+        specifier: ^1.5.1
+        version: 1.5.1
       '@lit-labs/ssr-client':
         specifier: ^1.1.8
         version: 1.1.8
@@ -446,8 +446,8 @@ packages:
     resolution: {integrity: sha512-CuNiSqg7+e1cO/GjffyMOm5Tt2jUF9CWHHnvQ/UkqvtkGfHdgwEC0wpmq7fkN3gxwpRnrAN0WzO3vREKmNolMQ==}
     engines: {node: '>=18'}
 
-  '@carlosreyesdev/ui@1.4.0':
-    resolution: {integrity: sha512-B96h6GX995XFKO4b+zAMzxN8x3SyWq68aizCllgPRjnUdA1wmkaFojV8I8XRYjzKyTT3bQ7Fq4zy/GbhGi+h5g==, tarball: https://npm.pkg.github.com/download/@carlosreyesdev/ui/1.4.0/88cacb7ab244fcb944d4bcc27c2bbbf7ddbc03c3}
+  '@carlosreyesdev/ui@1.5.1':
+    resolution: {integrity: sha512-KkuBJEexPhwNsLimYnePk/2qEE2oBKXxCDJI5W0ZasLICaMx7+1v3CRlQmYsSNCB/QG65/dJ9YrVpclMs/QrcQ==, tarball: https://npm.pkg.github.com/download/@carlosreyesdev/ui/1.5.1/42af98edd7c12c9f5c7f7fccc5070c012f09e888}
 
   '@clack/core@1.6.0':
     resolution: {integrity: sha512-4GZynIB2IIe431odxesswvWTCP6orvqd6e2b07b3VFWBQRqUqIHc/EPIZwFoKS692QBp+ooPuXKaJV8g4kXuYA==}
@@ -2358,7 +2358,7 @@ snapshots:
     dependencies:
       fontkitten: 1.0.3
 
-  '@carlosreyesdev/ui@1.4.0':
+  '@carlosreyesdev/ui@1.5.1':
     dependencies:
       lit: 3.3.3
 

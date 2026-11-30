@@ -1,4 +1,6 @@
 ---
+import { Code } from "astro:components"
+import type { ComponentProps } from "astro/types"
 import {
   extractFirstCodeBlock,
   formatCompactDate,
@@ -17,6 +19,12 @@ const { entry, compact = false } = Astro.props
 const kindBadge = microblogKindBadge(entry.data.kind)
 const codeBlock =
   entry.data.kind === "snippet" ? extractFirstCodeBlock(entry.body) : null
+const codeLanguage = codeBlock
+  ? (entry.data.language ?? codeBlock.language)
+  : null
+const codeLineCount = codeBlock
+  ? codeBlock.code.replace(/\n$/, "").split("\n").length
+  : 0
 const summaryText = stripMarkdownSummary(entry.body, compact ? 220 : 320)
 const detailHref = withBase(`/microblog/${entry.id}/`)
 ---
@@ -82,14 +90,19 @@ const detailHref = withBase(`/microblog/${entry.id}/`)
     }
 
     {
-      codeBlock && (
+      codeBlock && codeLanguage && (
         <div class="snippet-frame">
           <cr-code-block
-            language={entry.data.language ?? codeBlock.language}
-            code={codeBlock.code}
-            line-numbers
-            copyable
-          ></cr-code-block>
+            language={codeLanguage === "plaintext" ? undefined : codeLanguage}
+            filename={codeBlock.filename}
+            line-count={codeLineCount}
+            data-copy-toast="Snippet copied"
+          >
+            <Code
+              code={codeBlock.code}
+              lang={codeLanguage as ComponentProps<typeof Code>["lang"]}
+            />
+          </cr-code-block>
         </div>
       )
     }

@@ -145,13 +145,20 @@ export function hasMdxBody(body: string | undefined): boolean {
 
 export function extractFirstCodeBlock(
   body: string | undefined,
-): { language: string; code: string } | null {
+): { language: string; filename?: string; code: string } | null {
   if (!body) return null
-  const match = body.match(/```(\w*)\n([\s\S]*?)```/)
+  const match = body.match(/```(\w*)([^\n]*)\n([\s\S]*?)```/)
   if (!match) return null
+  const meta = match[2]
+  const filenameMatch = meta.match(
+    /(?:^|\s)(?:filename|title)=(?:"([^"]+)"|'([^']+)'|(\S+))/,
+  )
   return {
     language: match[1] || "text",
-    code: match[2].trimEnd(),
+    filename: filenameMatch
+      ? (filenameMatch[1] ?? filenameMatch[2] ?? filenameMatch[3])
+      : undefined,
+    code: match[3].trimEnd(),
   }
 }
 

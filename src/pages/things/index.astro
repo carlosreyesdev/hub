@@ -1,4 +1,5 @@
 ---
+import { Code } from "astro:components"
 import { getCollection, render } from "astro:content"
 import { PAGE_META, PROFILE, PROFILE_LINKS } from "@/constants/site"
 import BaseLayout from "@/layouts/BaseLayout.astro"
@@ -24,6 +25,7 @@ const sandboxSnippet = `<section data-theme="light">
     <cr-text tone="secondary">WCAG AA tokens adapt automatically.</cr-text>
   </cr-card>
 </section>`
+const sandboxLineCount = sandboxSnippet.split("\n").length
 ---
 
 <BaseLayout
@@ -331,9 +333,11 @@ const sandboxSnippet = `<section data-theme="light">
               <cr-code-block
                 id="lab-code-snippet"
                 language="html"
-                code={sandboxSnippet}
-                copyable
-              ></cr-code-block>
+                line-count={sandboxLineCount}
+                data-copy-toast="Snippet copied"
+              >
+                <Code code={sandboxSnippet} lang="html" />
+              </cr-code-block>
             </div>
           </section>
         </div>
@@ -466,10 +470,34 @@ const sandboxSnippet = `<section data-theme="light">
         themeSwitch.addEventListener("cr-change", (event: Event) => {
           const mode = (event as CustomEvent<{ value: string }>).detail.value
           preview.dataset.theme = mode
-          codeSnippet.code = codeSnippet.code.replace(
-            /data-theme="(?:light|dark)"/,
-            `data-theme="${mode}"`,
-          )
+          const firstLine =
+            codeSnippet.querySelector("code .line") ??
+            codeSnippet.querySelector("code")
+          if (firstLine) {
+            const walker = document.createTreeWalker(
+              firstLine,
+              NodeFilter.SHOW_TEXT,
+            )
+            let node = walker.nextNode()
+            let updated = false
+            while (node) {
+              if (node.nodeValue && /\b(?:light|dark)\b/.test(node.nodeValue)) {
+                node.nodeValue = node.nodeValue.replace(
+                  /\b(?:light|dark)\b/,
+                  mode,
+                )
+                updated = true
+                break
+              }
+              node = walker.nextNode()
+            }
+            if (!updated && firstLine.textContent) {
+              firstLine.textContent = firstLine.textContent.replace(
+                /data-theme="(?:light|dark)"/,
+                `data-theme="${mode}"`,
+              )
+            }
+          }
         })
       }
     }

@@ -2,6 +2,7 @@ import mdx from "@astrojs/mdx"
 import sitemap from "@astrojs/sitemap"
 import { defineConfig, fontProviders } from "astro/config"
 import { litDsdIntegration } from "./src/lib/lit-dsd-integration.mjs"
+import { crCodeBlockTransformer } from "./src/lib/shiki-code-block.mjs"
 import { buildLastmodMap } from "./src/lib/sitemap-lastmod.mjs"
 
 const site = process.env.SITE_URL || "https://carlosreyes.me"
@@ -34,6 +35,11 @@ export default defineConfig({
       fallbacks: ["ui-monospace", "SFMono-Regular", "monospace"],
     },
   ],
+  markdown: {
+    shikiConfig: {
+      transformers: [crCodeBlockTransformer()],
+    },
+  },
   integrations: [
     litDsdIntegration(),
     mdx({ gfm: true }),
