@@ -1,6 +1,7 @@
 {
   "name": "hub",
   "version": "0.1.0",
+  "private": true,
   "description": "Personal interactive hub for Carlos Reyes — projects, microblog, and things.",
   "scripts": {
     "dev": "astro dev",
@@ -10,7 +11,7 @@
     "astro": "astro"
   },
   "author": "Carlos Reyes <contact@carlosreyes.me>",
-  "license": "ISC",
+  "license": "UNLICENSED",
   "devEngines": {
     "packageManager": {
       "name": "pnpm",

@@ -181,3 +181,11 @@ The `/things/` page has four tabs: **Now**, **Uses**, **Lab**, and **Links**.
   `status` accepts `"active" | "prototype" | "archived"` (default: `"prototype"`). `url` and `repoUrl` are optional.
 
 - **Links (`src/constants/site.ts`)** — Update `PROFILE` and `PROFILE_LINKS` to change your bio, email, or external links across the Home sidecar, Things → Links, footer, and `⌘K` command deck.
+
+---
+
+## License
+
+All rights reserved © [carlosreyesdev](mailto:contact@carlosreyes.me).
+
+This repository is publicly visible for reference only. It is **not** open source, does not grant permission to copy, modify, redistribute, or use the code, written content, or brand assets, and is not accepting external contributions. See [LICENSE](./LICENSE) for details.
