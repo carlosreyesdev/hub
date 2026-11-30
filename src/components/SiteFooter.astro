@@ -12,7 +12,15 @@ const year = new Date().getUTCFullYear()
         © {year} {PROFILE.name}
       </cr-text>
       <cr-text as="span" size="xs" tone="muted" mono>
-        Built with Astro 7 &amp; @carlosreyesdev/ui
+        Built with Astro 7 &amp;{" "}
+        <cr-link
+          href="https://ui.carlosreyes.me"
+          variant="muted"
+          underline="hover"
+          external
+        >
+          @carlosreyesdev/ui
+        </cr-link>
       </cr-text>
     </div>
 
@@ -57,6 +65,8 @@ const year = new Date().getUTCFullYear()
     display: flex;
     flex-wrap: wrap;
     gap: var(--cr-space-4);
+    font-family: var(--cr-font-mono);
+    font-size: var(--cr-text-xs);
   }
 
   .footer-links {

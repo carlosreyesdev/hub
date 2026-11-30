@@ -5,7 +5,7 @@ Static personal hub built with **Astro 7**, **Content Collections**, and **[@car
 ## Stack
 
 - **Framework:** Astro 7 (`output: "static"`, `ClientRouter`, native Fonts API)
-- **UI:** `@carlosreyesdev/ui` (Lit 3 `<cr-*>` Web Components + dark-first `--cr-*` CSS tokens)
+- **UI:** [@carlosreyesdev/ui](https://ui.carlosreyes.me) (Lit 3 `<cr-*>` Web Components + dark-first `--cr-*` CSS tokens)
 - **Content:** Astro Content Layer (`src/content.config.ts`) with Zod schemas, MDX + GFM, `@astrojs/rss`, and `@astrojs/sitemap`
 - **Package manager:** `pnpm` (`12.23.0`)
 
