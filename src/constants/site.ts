@@ -90,7 +90,7 @@ export const PAGE_META = Object.freeze({
   things: {
     title: `Things — ${PROFILE.name}`,
     description:
-      "What I am working on now, the tools I use, interactive lab experiments, and direct links.",
+      "What I am working on now, the tools I use, lab experiments, and direct links.",
     ogImage: "/og/things.png",
     ogImageAlt: `Things — Now, Uses, Lab, and Links — ${PROFILE.name}`,
   },

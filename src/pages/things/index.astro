@@ -1,5 +1,4 @@
 ---
-import { Code } from "astro:components"
 import { getCollection, render } from "astro:content"
 import { PAGE_META, PROFILE, PROFILE_LINKS } from "@/constants/site"
 import BaseLayout from "@/layouts/BaseLayout.astro"
@@ -18,14 +17,6 @@ const renderedNow = nowEntry ? await render(nowEntry) : null
 const NowContent = renderedNow?.Content
 const rssFullUrl = toAbsoluteUrl("/rss.xml", Astro.site)
 const jsonLd = buildThingsSchema(Astro.site)
-
-const sandboxSnippet = `<section data-theme="light">
-  <cr-card variant="outlined">
-    <span slot="header">Scoped surface</span>
-    <cr-text tone="secondary">WCAG AA tokens adapt automatically.</cr-text>
-  </cr-card>
-</section>`
-const sandboxLineCount = sandboxSnippet.split("\n").length
 ---
 
 <BaseLayout
@@ -269,77 +260,11 @@ const sandboxLineCount = sandboxSnippet.split("\n").length
               </div>
             ) : (
               <cr-empty-state
-                compact
                 heading="No experiments cataloged yet"
-                description="Standalone prototypes, technical experiments, and small studies will be listed here. You can still try the live scoped-theme sandbox below."
+                description="Standalone prototypes, technical experiments, and small studies will be listed here."
               ></cr-empty-state>
             )
           }
-
-          <section
-            class="sandbox-block stack-md"
-            aria-labelledby="sandbox-heading"
-          >
-            <div class="between">
-              <div class="stack-xs">
-                <cr-heading id="sandbox-heading" level="2" size="lg">
-                  Interactive lab: Scoped theme subtree
-                </cr-heading>
-                <cr-text size="sm" tone="secondary">
-                  Toggle the theme inside this isolated container without
-                  changing the rest of the page.
-                </cr-text>
-              </div>
-              <cr-segmented-control
-                id="lab-theme-switch"
-                label="Sandbox surface theme"
-                size="sm"
-                value="light"
-              ></cr-segmented-control>
-            </div>
-
-            <div class="sandbox-split">
-              <section
-                id="lab-theme-preview"
-                data-theme="light"
-                class="sandbox-preview"
-              >
-                <cr-card variant="outlined" padding="md">
-                  <div slot="header" class="between">
-                    <cr-text as="span" weight="bold" mono>
-                      Scoped surface
-                    </cr-text>
-                    <cr-badge variant="mint" size="sm" dot>
-                      WCAG AA
-                    </cr-badge>
-                  </div>
-                  <div class="stack-sm">
-                    <cr-text size="sm" tone="secondary">
-                      Every <cr-code>--cr-*</cr-code> token resolves relative to
-                      its nearest <cr-code>data-theme</cr-code> ancestor.
-                    </cr-text>
-                    <div class="cluster">
-                      <cr-button variant="primary" size="sm" id="lab-ping-btn">
-                        Test toast
-                      </cr-button>
-                      <cr-button variant="outline" size="sm" disabled>
-                        Disabled
-                      </cr-button>
-                    </div>
-                  </div>
-                </cr-card>
-              </section>
-
-              <cr-code-block
-                id="lab-code-snippet"
-                language="html"
-                line-count={sandboxLineCount}
-                data-copy-toast="Snippet copied"
-              >
-                <Code code={sandboxSnippet} lang="html" />
-              </cr-code-block>
-            </div>
-          </section>
         </div>
       </cr-tab-panel>
 
@@ -420,15 +345,9 @@ const sandboxLineCount = sandboxSnippet.split("\n").length
   import "@carlosreyesdev/ui/card"
   import "@carlosreyesdev/ui/button"
   import "@carlosreyesdev/ui/link"
-  import "@carlosreyesdev/ui/code"
-  import "@carlosreyesdev/ui/code-block"
   import "@carlosreyesdev/ui/copy-button"
   import "@carlosreyesdev/ui/empty-state"
-  import "@carlosreyesdev/ui/segmented-control"
-  import type { CrCodeBlock } from "@carlosreyesdev/ui/code-block"
-  import type { CrSegmentedControl } from "@carlosreyesdev/ui/segmented-control"
   import type { CrTabs } from "@carlosreyesdev/ui/tabs"
-  import { toast } from "@carlosreyesdev/ui/toast"
 
   const VALID_TABS = new Set(["now", "uses", "lab", "links"])
 
@@ -449,68 +368,6 @@ const sandboxLineCount = sandboxSnippet.split("\n").length
           }
         })
       }
-    }
-
-    const themeSwitch = document.getElementById(
-      "lab-theme-switch",
-    ) as CrSegmentedControl | null
-    const preview = document.getElementById("lab-theme-preview")
-    const codeSnippet = document.getElementById(
-      "lab-code-snippet",
-    ) as CrCodeBlock | null
-
-    if (themeSwitch && preview && codeSnippet) {
-      themeSwitch.options = [
-        { value: "light", label: "Light subtree" },
-        { value: "dark", label: "Dark subtree" },
-      ]
-
-      if (!themeSwitch.hasAttribute("data-bound")) {
-        themeSwitch.setAttribute("data-bound", "true")
-        themeSwitch.addEventListener("cr-change", (event: Event) => {
-          const mode = (event as CustomEvent<{ value: string }>).detail.value
-          preview.dataset.theme = mode
-          const firstLine =
-            codeSnippet.querySelector("code .line") ??
-            codeSnippet.querySelector("code")
-          if (firstLine) {
-            const walker = document.createTreeWalker(
-              firstLine,
-              NodeFilter.SHOW_TEXT,
-            )
-            let node = walker.nextNode()
-            let updated = false
-            while (node) {
-              if (node.nodeValue && /\b(?:light|dark)\b/.test(node.nodeValue)) {
-                node.nodeValue = node.nodeValue.replace(
-                  /\b(?:light|dark)\b/,
-                  mode,
-                )
-                updated = true
-                break
-              }
-              node = walker.nextNode()
-            }
-            if (!updated && firstLine.textContent) {
-              firstLine.textContent = firstLine.textContent.replace(
-                /data-theme="(?:light|dark)"/,
-                `data-theme="${mode}"`,
-              )
-            }
-          }
-        })
-      }
-    }
-
-    const pingBtn = document.getElementById("lab-ping-btn")
-    if (pingBtn && !pingBtn.hasAttribute("data-bound")) {
-      pingBtn.setAttribute("data-bound", "true")
-      pingBtn.addEventListener("cr-click", () => {
-        toast("Event dispatched from scoped <cr-button>", {
-          variant: "info",
-          duration: 2800,
-        })
-      })
     }
   }
 
@@ -586,24 +443,6 @@ const sandboxLineCount = sandboxSnippet.split("\n").length
     gap: var(--cr-space-5);
   }
 
-  .sandbox-block {
-    padding-top: var(--cr-space-6);
-    border-top: 1px solid var(--cr-border);
-  }
-
-  .sandbox-split {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: var(--cr-space-5);
-    align-items: start;
-  }
-
-  .sandbox-preview {
-    padding: var(--cr-space-6);
-    background: var(--cr-bg);
-    border: 1px solid var(--cr-border);
-  }
-
   .links-ledger {
     border-top: 1px solid var(--cr-border);
   }
@@ -655,7 +494,6 @@ const sandboxLineCount = sandboxSnippet.split("\n").length
   @media (max-width: 860px) {
     .now-grid,
     .lab-grid,
-    .sandbox-split,
     .quick-copy-grid {
       grid-template-columns: 1fr;
     }
