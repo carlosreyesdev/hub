@@ -2,24 +2,30 @@
   {
     "id": "ai-coding",
     "category": "AI & Coding",
-    "summary": "Agent-first development workflow centered on the terminal.",
+    "summary": "Agent-first development workflow powered by Orca and terminal coding agents.",
     "items": [
+      {
+        "name": "Orca",
+        "role": "ADE",
+        "note": "My default Agent Development Environment for orchestrating both OpenCode and Pi depending on the task.",
+        "url": "https://orca.dev"
+      },
       {
         "name": "OpenCode",
         "role": "Primary Coding Agent",
-        "note": "My main environment for exploring codebases, implementing features, and shipping end to end.",
+        "note": "My main agent with a stable setup for exploring codebases, implementing features, and shipping end to end.",
         "url": "https://opencode.ai"
       },
       {
-        "name": "Gemini 4 Neon",
-        "role": "Default Model (High)",
-        "note": "Running on high reasoning effort by default inside OpenCode for day-to-day engineering."
+        "name": "Pi",
+        "role": "Secondary Coding Agent",
+        "note": "My sandbox agent for personal projects and tinkering with custom skills, tools, and workflows.",
+        "url": "https://pi.dev"
       },
       {
-        "name": "VS Code",
-        "role": "Editor",
-        "note": "Ayu Dark Bordered theme with Fira Code ligatures for reviewing diffs and visual editing.",
-        "url": "https://code.visualstudio.com"
+        "name": "Gemini 4 Neon & Claude Opus 5.5",
+        "role": "Preferred Models (High)",
+        "note": "Both running on high reasoning effort as my go-to models across OpenCode and Pi."
       },
       {
         "name": "Neovim",
@@ -41,28 +47,10 @@
         "url": "https://ghostty.org"
       },
       {
-        "name": "Zsh + Antidote + Starship",
-        "role": "Shell & Prompt",
-        "note": "Static plugin bundle (fzf-tab, autosuggestions, syntax highlighting) paired with a minimal Starship prompt.",
-        "url": "https://starship.rs"
-      },
-      {
-        "name": "Atuin",
-        "role": "Shell History",
-        "note": "Searchable SQLite command history bound to Ctrl+R.",
-        "url": "https://atuin.sh"
-      },
-      {
-        "name": "Lazygit & Delta",
-        "role": "Git Workflow",
-        "note": "Lazygit TUI (lg) alongside git-delta in ayu-dark with zdiff3 conflict rendering.",
-        "url": "https://github.com/jesseduffield/lazygit"
-      },
-      {
-        "name": "fzf, zoxide, eza, bat, fd & ripgrep",
-        "role": "CLI Toolkit",
-        "note": "Wired together with fd/bat/eza previews and aliases for fast navigation and search.",
-        "url": "https://github.com/junegunn/fzf"
+        "name": "Zsh",
+        "role": "Shell & CLI Setup",
+        "note": "Configured with Antidote (fzf-tab, autosuggestions, syntax highlighting) and a minimal Starship prompt, backed by Atuin for Ctrl+R history, Lazygit and git-delta for Git, and fzf, zoxide, eza, bat, fd, and ripgrep for daily navigation and search.",
+        "url": "https://www.zsh.org"
       }
     ]
   },
@@ -90,8 +78,7 @@
       {
         "name": "CORSAIR VIRTUOSO XT",
         "role": "Headset",
-        "note": "Wireless headset for music, calls, and deep focus sessions.",
-        "url": "https://www.corsair.com"
+        "note": "Wireless headset for music, calls, and deep focus sessions."
       }
     ]
   }
