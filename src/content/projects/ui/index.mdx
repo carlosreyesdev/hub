@@ -1,0 +1,31 @@
+---
+name: "@carlosreyesdev/ui"
+category: Design System
+kind: product
+summary: Framework-agnostic Lit 3 Web Components library and dark-first CSS Design Tokens built for the Carlos Reyes visual identity.
+status: live
+role: Creator & Engineer
+stack: [TypeScript, Lit 3, Web Components, CSS Design Tokens, Storybook, Vite]
+startDate: 2026-11-29
+url: https://ui.carlosreyes.me
+repoUrl: https://github.com/carlosreyesdev/ui
+gallery: []
+order: 2
+---
+
+## The context
+
+Building personal sites, interactive tools, and docs across different frameworks (Astro, React, plain HTML) usually leads to duplicating the same buttons, cards, typography rules, and theme tokens over and over.
+
+`@carlosreyesdev/ui` consolidates my visual identity into a single framework-agnostic component library and CSS token system so every property shares the same dark-first aesthetic without being locked to one frontend framework.
+
+## How it is built
+
+- **Lit 3 Web Components (`cr-*`):** native custom elements with Shadow DOM encapsulation and composed custom events (`cr-*`) that work out of the box in Astro, React 19+, Vue 3, Svelte, Angular, and vanilla HTML.
+- **Layered CSS architecture:** zero-side-effect `tokens.css`, optional `@layer cr-base` and `@layer cr-prose` stylesheets, and tree-shakeable per-component entry points.
+- **SSR & Declarative Shadow DOM:** designed to render cleanly on static and server-rendered sites (including this hub) with dark/light theming and `custom-elements.json` metadata.
+- **Interactive Storybook documentation:** live component catalog and token reference deployed at [ui.carlosreyes.me](https://ui.carlosreyes.me).
+
+## Outcome
+
+Powers this hub and serves as the shared UI foundation for my personal web properties. The repository is publicly visible on GitHub for reference and showcase purposes (All Rights Reserved).
