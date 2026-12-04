@@ -4,6 +4,7 @@ import type { SerializedProject } from "@/lib/types"
 
 export type ProjectEntry = CollectionEntry<"projects">
 export type MicroblogEntry = CollectionEntry<"microblog">
+export type UsesEntry = CollectionEntry<"uses">
 export type ExperimentEntry = CollectionEntry<"experiments">
 
 export const PROJECT_STATUSES: ReadonlyArray<ProjectEntry["data"]["status"]> = [
@@ -24,6 +25,16 @@ export type BadgeVariant =
 export async function getAllProjects(): Promise<ProjectEntry[]> {
   const projects = await getCollection("projects")
   return projects.sort((a, b) => a.data.order - b.data.order)
+}
+
+export async function getAllUses(): Promise<UsesEntry[]> {
+  const uses = await getCollection("uses")
+  return uses.sort((a, b) => a.data.order - b.data.order)
+}
+
+export async function getAllExperiments(): Promise<ExperimentEntry[]> {
+  const experiments = await getCollection("experiments")
+  return experiments.sort((a, b) => a.data.order - b.data.order)
 }
 
 export async function getPublishedMicroblog(): Promise<MicroblogEntry[]> {

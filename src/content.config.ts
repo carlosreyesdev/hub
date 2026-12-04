@@ -13,7 +13,7 @@ const projects = defineCollection({
       name: z.string(),
       category: z.string(),
       kind: z
-        .enum(["product", "client", "open-source", "experiment"])
+        .enum(["product", "client", "open-source"])
         .default("product"),
       summary: z.string(),
       status: z.enum(["live", "building", "discontinued", "replaced"]),
@@ -70,8 +70,15 @@ const now = defineCollection({
   }),
 })
 
+function parseOrderedJsonArray(text: string): Record<string, unknown>[] {
+  const items = JSON.parse(text) as Record<string, unknown>[]
+  return items.map((item, index) => ({ ...item, order: index }))
+}
+
 const uses = defineCollection({
-  loader: file("./src/content/things/uses.json"),
+  loader: file("./src/content/things/uses.json", {
+    parser: parseOrderedJsonArray,
+  }),
   schema: z.object({
     id: z.string(),
     category: z.string(),
@@ -84,11 +91,14 @@ const uses = defineCollection({
         url: z.url().optional(),
       }),
     ),
+    order: z.number().default(0),
   }),
 })
 
 const experiments = defineCollection({
-  loader: file("./src/content/things/experiments.json"),
+  loader: file("./src/content/things/experiments.json", {
+    parser: parseOrderedJsonArray,
+  }),
   schema: z.object({
     id: z.string(),
     name: z.string(),
@@ -97,6 +107,8 @@ const experiments = defineCollection({
     tags: z.array(z.string()).default([]),
     url: z.url().optional(),
     repoUrl: z.url().optional(),
+    log: reference("microblog").optional(),
+    order: z.number().default(0),
   }),
 })
 

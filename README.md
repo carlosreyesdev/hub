@@ -66,7 +66,7 @@ Each project lives in its own folder (copy `src/content/projects/_sample-project
 ---
 name: Project Name
 category: Software Product
-kind: product # product | client | open-source | experiment (default: product)
+kind: product # product | client | open-source (default: product)
 summary: One-sentence description shown in lists, cards, and the quick inspector.
 status: live # live | building | discontinued | replaced
 role: Creator & Engineer # optional
@@ -178,7 +178,7 @@ The `/things/` page has four tabs: **Now**, **Uses**, **Lab**, and **Links**.
     }
   ]
   ```
-  `status` accepts `"active" | "prototype" | "archived"` (default: `"prototype"`). `url` and `repoUrl` are optional.
+  `status` accepts `"active" | "prototype" | "archived"` (default: `"prototype"`). `url`, `repoUrl`, and `log` (a microblog entry slug) are optional.
 
 - **Links (`src/constants/site.ts`)** — Update `PROFILE` and `PROFILE_LINKS` to change your bio, email, or external links across the Home sidecar, Things → Links, footer, and `⌘K` command deck.
 

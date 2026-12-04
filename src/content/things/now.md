@@ -6,13 +6,13 @@ focus:
   - label: Working
     detail: Day-to-day software engineering at ClickIT.
   - label: Building
-    detail: This personal hub and an educational ISLR simulator.
+    detail: This personal hub plus small prototypes, CLIs, and agent skills in the Lab.
   - label: Creating
     detail: Writing and putting out content more consistently.
 ---
 
 Right now my time is split across my day job as a software engineer at ClickIT, shaping this personal hub so it actually feels alive, and getting into a steady rhythm creating content.
 
-On the side, I am also working on an educational ISLR (Venezuelan income tax) simulator. It is meant to be an informative reference, though the main reason for building it is to learn the topic properly myself by turning the rules into code.
+On the side, I have been leaning into small prototypes and personal tooling rather than formal launches — experimenting with local-first CLIs, agent skills, a shared Web Components library, and an educational Venezuelan ISLR simulator. Most of those live in the [Lab](/things/#lab) as they evolve.
 
-Most of my side energy lately is going into keeping the tooling simple, documenting what I build, and shipping small updates regularly instead of waiting for big launches.
+A lot of my energy lately is centered around agent-first development workflows: building focused tools I actually use, keeping things simple, and shipping small updates regularly.

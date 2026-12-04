@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro"
 import { NAV_ITEMS, PROFILE, PROFILE_LINKS } from "@/constants/site"
 import {
+  getAllExperiments,
   getAllProjects,
   getChronologicalMicroblog,
   getMicroblogTitle,
@@ -9,8 +10,9 @@ import { withBase } from "@/lib/paths"
 import type { SearchIndexItem } from "@/lib/types"
 
 export const GET: APIRoute = async () => {
-  const [projects, entries] = await Promise.all([
+  const [projects, experiments, entries] = await Promise.all([
     getAllProjects(),
+    getAllExperiments(),
     getChronologicalMicroblog(),
   ])
 
@@ -28,6 +30,13 @@ export const GET: APIRoute = async () => {
       group: "Projects",
       description: `${project.data.category} · ${project.data.status}`,
       action: { type: "route" as const, href: withBase(`/projects/${project.id}/`) },
+    })),
+    ...experiments.map((exp) => ({
+      id: `experiment-${exp.id}`,
+      label: exp.data.name,
+      group: "Lab",
+      description: `${exp.data.status} · ${exp.data.tags.map((t) => `#${t}`).join(" ")}`,
+      action: { type: "route" as const, href: withBase("/things/#lab") },
     })),
     ...entries.map((entry) => ({
       id: `note-${entry.id}`,

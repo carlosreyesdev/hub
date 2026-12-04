@@ -2,14 +2,19 @@
 import { getCollection, render } from "astro:content"
 import { PAGE_META, PROFILE, PROFILE_LINKS } from "@/constants/site"
 import BaseLayout from "@/layouts/BaseLayout.astro"
-import { experimentStatusBadge, formatShortDate } from "@/lib/content"
+import {
+  experimentStatusBadge,
+  formatShortDate,
+  getAllExperiments,
+  getAllUses,
+} from "@/lib/content"
 import { withBase } from "@/lib/paths"
 import { buildThingsSchema, toAbsoluteUrl } from "@/lib/seo"
 
 const [nowEntries, usesCategories, experiments] = await Promise.all([
   getCollection("now"),
-  getCollection("uses"),
-  getCollection("experiments"),
+  getAllUses(),
+  getAllExperiments(),
 ])
 
 const nowEntry = nowEntries[0]
@@ -217,11 +222,11 @@ const jsonLd = buildThingsSchema(Astro.site)
                         </cr-badge>
                       </div>
 
-                      <div class="stack-md">
+                      <div class="stack-md lab-card-body">
                         <cr-text size="sm" tone="secondary">
                           {exp.data.description}
                         </cr-text>
-                        <div class="cluster">
+                        <div class="cluster lab-card-tags">
                           {exp.data.tags.map((tag) => (
                             <cr-tag variant="outline" size="sm">
                               #{tag}
@@ -230,7 +235,7 @@ const jsonLd = buildThingsSchema(Astro.site)
                         </div>
                       </div>
 
-                      {(exp.data.url || exp.data.repoUrl) && (
+                      {(exp.data.url || exp.data.repoUrl || exp.data.log) && (
                         <div slot="footer" class="cluster">
                           {exp.data.url && (
                             <cr-button
@@ -250,6 +255,15 @@ const jsonLd = buildThingsSchema(Astro.site)
                               target="_blank"
                             >
                               Source
+                            </cr-button>
+                          )}
+                          {exp.data.log && (
+                            <cr-button
+                              variant="ghost"
+                              size="sm"
+                              href={withBase(`/microblog/${exp.data.log.id}/`) }
+                            >
+                              Notes
                             </cr-button>
                           )}
                         </div>
@@ -351,13 +365,19 @@ const jsonLd = buildThingsSchema(Astro.site)
 
   const VALID_TABS = new Set(["now", "uses", "lab", "links"])
 
+  function syncTabFromHash() {
+    const tabs = document.getElementById("things-tabs") as CrTabs | null
+    if (!tabs) return
+    const hashPanel = window.location.hash.replace(/^#/, "")
+    if (VALID_TABS.has(hashPanel)) {
+      tabs.active = hashPanel
+    }
+  }
+
   function initThingsPage() {
     const tabs = document.getElementById("things-tabs") as CrTabs | null
     if (tabs) {
-      const hashPanel = window.location.hash.replace(/^#/, "")
-      if (VALID_TABS.has(hashPanel)) {
-        tabs.active = hashPanel
-      }
+      syncTabFromHash()
 
       if (!tabs.hasAttribute("data-bound")) {
         tabs.setAttribute("data-bound", "true")
@@ -372,6 +392,7 @@ const jsonLd = buildThingsSchema(Astro.site)
   }
 
   document.addEventListener("astro:page-load", initThingsPage)
+  window.addEventListener("hashchange", syncTabFromHash)
 </script>
 
 <style>
@@ -439,8 +460,26 @@ const jsonLd = buildThingsSchema(Astro.site)
 
   .lab-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--cr-space-5);
+  }
+
+  .lab-grid cr-card,
+  .lab-grid cr-card::part(base) {
+    height: 100%;
+  }
+
+  .lab-grid cr-card::part(body) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .lab-card-body {
+    flex: 1;
+  }
+
+  .lab-card-tags {
+    margin-top: auto;
   }
 
   .links-ledger {

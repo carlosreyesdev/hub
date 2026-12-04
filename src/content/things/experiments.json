@@ -1,1 +1,36 @@
-[]
+[
+  {
+    "id": "bannergen",
+    "name": "bannergen",
+    "description": "Safe-zone-aware SVG social profile cover banner generator CLI and Agent Skill written in Rust, with avatar-occlusion checks, Brand Kit themes, and visual QA.",
+    "status": "prototype",
+    "tags": ["rust", "cli", "svg", "agent-skill"],
+    "repoUrl": "https://github.com/carlosreyesdev/bannergen"
+  },
+  {
+    "id": "x-outlier",
+    "name": "x-outlier",
+    "description": "Local-first, X API v2 compliant Python CLI and Agent Skill for detecting statistical viral outliers, distilling repeatable patterns, and drafting high-signal posts.",
+    "status": "prototype",
+    "tags": ["python", "cli", "sqlite", "agent-skill"],
+    "repoUrl": "https://github.com/carlosreyesdev/x-outlier"
+  },
+  {
+    "id": "islr",
+    "name": "Venezuela ISLR Calculator",
+    "description": "Local-first, open-source web calculator and TypeScript engine (@carlosreyesdev/islr-engine) for estimating Venezuelan individual annual ISLR (Tarifa N° 1).",
+    "status": "prototype",
+    "tags": ["typescript", "react", "local-first", "open-source"],
+    "url": "https://islr.carlosreyes.me",
+    "repoUrl": "https://github.com/carlosreyesdev/islr"
+  },
+  {
+    "id": "ui",
+    "name": "@carlosreyesdev/ui",
+    "description": "Framework-agnostic Lit 3 Web Components library and dark-first CSS Design Tokens powering this hub and personal web properties.",
+    "status": "prototype",
+    "tags": ["typescript", "lit", "web-components", "design-tokens"],
+    "url": "https://ui.carlosreyes.me",
+    "repoUrl": "https://github.com/carlosreyesdev/ui"
+  }
+]
