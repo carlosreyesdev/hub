@@ -21,7 +21,7 @@
     "description": "Local-first, open-source web calculator and TypeScript engine (@carlosreyesdev/islr-engine) for estimating Venezuelan individual annual ISLR (Tarifa N° 1).",
     "status": "prototype",
     "tags": ["typescript", "react", "local-first", "open-source"],
-    "url": "https://islr.carlosreyes.me",
+    "url": "https://lab.carlosreyes.me/islr/",
     "repoUrl": "https://github.com/carlosreyesdev/islr"
   },
   {
